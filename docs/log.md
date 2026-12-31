@@ -195,3 +195,28 @@ So it is real, **but it is simulation on simulation:** the same renderer drew th
 **Fixed:** the picture without any visible point gave no number for "how far the points are off". It is left out there now. The page was looked at in light and dark.
 
 **Next: Mark decides.** Nothing trains until then.
+
+**Was it the realism, or just more data?** Mark's question. `learning/compare.py` writes `runs/compare.json` and the page `runs/compare.html`. No new training, all simulated.
+
+Not more data: both networks trained on 2.56 million pictures. M had 218,794 different ones, S 200,000, only 9% more, and M saw half as many simple ones. M passed the final result of S (2.34 px on `val`) after 14,000 of the 80,000 steps.
+
+Loss at the end, without the 3.649 that a perfect network would still pay for the width of the target spot:
+
+| Pictures | `first_S` | `first_M` |
+|---|---|---|
+| `simple`, both trained on them (2,400) | 0.081 | 0.096 |
+| `simple_test`, new (1,000) | 0.111 | 0.124 |
+| `realistic`, only M trained on them (2,400) | 0.231 | 0.054 |
+| `val`, new (921) | 0.259 | 0.114 |
+| `home`, new (2,400) | 0.283 | 0.109 |
+
+- **The training loss of the two is nearly the same all the way** (0.099 and 0.095 at the end). So it can't tell which network is better: each one is measured on its own kind of pictures.
+- **Simple pictures aren't too hard to learn.** S on new simple ones: 0.111. M on new realistic ones: 0.114. The same. What S lacks is the step from one kind to the other: 0.111 to 0.259.
+- **M learned its 18,794 realistic pictures partly by heart:** 0.054 on them, 0.114 on new ones. With simple ones (200,000) the same gap is only 0.096 to 0.124.
+- **Curves:** `end + size * steps^-speed` fits the pixels on `val`. Fitted to the first half only, it guesses the end within 3% (S 2.28, really 2.34; M 1.57, really 1.55). Twice as long a training: S about 2.16, M about 1.43 px. Even endless, S would stop near 1.96, worse than M today. That is about more *steps*, not more *pictures*: nothing we have says how the error falls with the number of pictures.
+- The training loss doesn't follow such a curve (the fit from the first half guesses 0.19 instead of 0.10), because the learning rate falls to 0 at the end. Don't predict with it.
+- **Where did the realistic pictures help?** Everywhere the same, 36 to 47% less error (`val` and 2,400 of `home`): much or little cable, dark or bright arm, every kind of lamp, floor or desk, front or side, few or many things. So it isn't one missing thing like cables or shadows, it's the look as a whole.
+- **Not blur:** simple pictures are drawn at 384 pixels and enlarged. `val` pictures sent the same way: S 2.34 to 2.38 px, M 1.53 to 1.58.
+- **Not shown:** how much of the gain is there only because the test comes from the same renderer. Only real photos can tell. And it's one training each.
+
+**Proposed to Mark, not decided:** five trainings from `first_S`, 20,000 steps each: simple only (the check: is it just more training?), and with 2,500, 5,000, 10,000 and 18,794 realistic pictures. Fit a curve, guess the result with 38,000, draw 20,000 more, see if the guess was right.

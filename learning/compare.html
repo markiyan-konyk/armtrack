@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How both trainings went</title>
+<style>:root{--page:#f9f9f9;--card:#fff;--ink:#1a1a1a;--soft:#666;--line:#e3e3e3;--one:#257de0;--two:#f47230}
+@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#1a1a1a;--ink:#f2f2f2;--soft:#a5a5a5;--line:#333;--one:#338ced;--two:#e76624}}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 60px;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0}p{margin:0 0 12px;max-width:75ch;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:16px 0;overflow-x:auto}svg{display:block;width:100%;height:auto;min-width:560px}text{fill:var(--soft);font:12px system-ui}
+.k{display:inline-block;width:18px;height:3px;border-radius:2px;margin:0 6px 4px 0}.l{margin-right:18px}#tip{position:fixed;display:none;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:5px 18px 5px 0;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}</style>
+<main><h1>How both trainings went</h1><p>Everything is simulated. Both networks saw 2.56 million pictures, 32 at a time: the first only simple ones, the second half simple and half realistic.</p>
+<p><span class="k" style="background:var(--one)"></span><span class="l">Simple pictures only</span><span class="k" style="background:var(--two)"></span><span class="l">Simple and realistic</span></p>
+<div class="card"><h2>Training loss, without the part no network can avoid</h2><p>Each network on its own kind of pictures. The scale is squeezed at the top (logarithmic), so that the small numbers at the end can be told apart.</p><svg id="loss"></svg></div>
+<div class="card"><h2>Error on new realistic pictures (<code>val</code>), in pixels</h2><p>Dashed: a curve fitted to all points and drawn on to a training twice as long. Dotted: fitted to the first half only, to see whether it guesses the end.</p><svg id="px"></svg></div>
+<div class="card"><h2>Loss at the end, on each kind of picture, without the unavoidable part</h2><p>Less is better. "Trained on" are pictures the network has seen.</p><table id="kinds"></table></div></main><div id="tip"></div>
+<script>const D=DATA,R=Object.keys(D),C=["var(--one)","var(--two)"],N=["Simple only","Simple and realistic"],$=s=>document.querySelector(s)
+function chart(id,key,o){const W=960,H=330,L=50,B=34,T=12,r=60,X=s=>L+(W-L-r)*s/o.end,f=o.log?Math.log10:v=>v,Y=v=>H-B-(H-B-T)*(f(v)-f(o.lo))/(f(o.hi)-f(o.lo));let h=""
+o.ticks.forEach(v=>h+=`<line x1="${L}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`)
+for(let s=0;s<=o.end;s+=20000)h+=`<text x="${X(s)}" y="${H-12}" text-anchor="middle">${s/1000}k</text>`
+h+=`<text x="${W-r+24}" y="${H-12}">steps</text>`
+R.forEach((run,k)=>{const d=D[run],line=(g,from,dash)=>{let p=[];for(let s=from;s<=o.end;s+=1000){const v=g[0]+g[1]*(s/10000)**-g[2];if(v<=o.hi)p.push(X(s)+","+Y(v))}return`<polyline points="${p.join(" ")}" fill="none" stroke="${C[k]}" stroke-width="1.5" stroke-dasharray="${dash}"/>`}
+if(o.fit)h+=line(d.fits[o.fit][0],2000,"7 5")+line(d.fits[o.fit][1],40000,"1.5 4")
+const p=d.step.map((s,i)=>[X(s),Y(Math.min(o.hi,d[key][i]))]);h+=`<polyline points="${p.map(q=>q.join()).join(" ")}" fill="none" stroke="${C[k]}" stroke-width="2.5" stroke-linejoin="round"/>`})
+const v=$(id);v.setAttribute("viewBox",`0 0 ${W} ${H}`);v.innerHTML=h+`<line id="at" y1="${T}" y2="${H-B}" stroke="var(--soft)" visibility="hidden"/>`
+v.onpointermove=e=>{const b=v.getBoundingClientRect(),s=((e.clientX-b.left)*W/b.width-L)/(W-L-r)*o.end,i=Math.max(0,Math.min(39,Math.round(s/2000)-1)),t=$("#tip"),a=v.querySelector("#at");a.setAttribute("x1",X((i+1)*2000));a.setAttribute("x2",X((i+1)*2000));a.setAttribute("visibility","visible");t.style.display="block";t.style.left=Math.min(innerWidth-230,e.clientX+14)+"px";t.style.top=e.clientY+14+"px";t.innerHTML=`Step ${((i+1)*2000).toLocaleString("en")}<br>`+R.map((q,k)=>`<span class="k" style="background:${C[k]}"></span><b>${D[q][key][i].toFixed(o.log?3:2)}${o.log?"":" px"}</b> ${N[k]}`).join("<br>")}
+v.onpointerleave=()=>{$("#tip").style.display="none";v.querySelector("#at").setAttribute("visibility","hidden")}}
+chart("#loss","loss",{end:80000,lo:.08,hi:2.5,log:1,ticks:[.1,.2,.5,1,2]});chart("#px","px",{end:160000,lo:0,hi:7.5,ticks:[0,1,2,3,4,5,6,7],fit:"val_median_px"})
+const names={simple:"simple, both trained on them",simple_test:"simple, new",realistic:"realistic, only the second trained on them",val:"realistic, new (val)",home:"realistic, new, home"}
+$("#kinds").innerHTML="<tr><th>Pictures<th>how many"+N.map(n=>"<th>"+n).join("")+Object.keys(names).map(k=>`<tr><td>${names[k]}<td>${D[R[0]].kinds[k].pictures}`+R.map(r=>"<td>"+D[r].kinds[k].above.toFixed(3)).join("")).join("")</script>

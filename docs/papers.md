@@ -12,6 +12,16 @@ Read on 29 Dec 2026, partly from summaries. Check a number in the paper before y
 | [Vision as Proprioception](https://arxiv.org/abs/2610.25288) (2026) | shared network that is told the robot's joints from its URDF | simulated, then online videos | humanoids, also ones it hasn't seen |
 | [Infinigen Indoors](https://arxiv.org/abs/2406.11824) (2024) | | rooms made by rules in Blender | BSD licence |
 
+**About the pictures: how many, and how realistic?** Read on 31 Dec 2026 in the papers themselves, only the passages about this.
+
+| Paper | What they found |
+|---|---|
+| [DOPE](https://arxiv.org/abs/1809.10790) (2018) | Closest to our question, tested on real pictures, one object. Random unreal pictures only: 66.64 at best (300,000). Photorealistic only: 62.94 at best (600,000). 60,000 + 60,000 mixed: **77.00**. More of one kind didn't replace the other |
+| [BOP 2020](https://arxiv.org/abs/2009.07378) | Real test pictures. 50,000 Blender pictures against 1 million pasted ones: 64.0 to 45.3, 68.5 to 42.4, 57.4 to 25.7 |
+| [Tremblay](https://arxiv.org/abs/1804.06516) (2018) | Cars, unreal pictures only: no better after about 10,000 with pretrained weights, 50,000 without |
+| [Hestness](https://arxiv.org/abs/1712.00409) (2017) | The error falls as a power of the number of pictures, by -0.07 to -0.35 in their problems: 5 to 22% less for twice as many. A better network moves the curve but doesn't make it steeper |
+| [How much more data](https://arxiv.org/abs/2207.01725) (2022) | Guessing the need from a small part goes wrong, mostly too low. Better: collect in rounds and fit again |
+
 **What this means for us:** with unknown angles, 4 to 5° is normal and 3.8° is the best above. Under 3° is ambitious. We have two advantages: we know the angles we asked for, and the camera stands still for many pictures.
 
 CRAVES is the closest: cheap arm, no sensors, 720p webcam. Ours is different in the pictures, in using many frames to find the camera, and in using the asked angles.
