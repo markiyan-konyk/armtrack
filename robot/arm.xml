@@ -1,0 +1,166 @@
+<mujoco model="arm">
+  <!-- Made from the CAD "Six-axis MG90S robot arm" (the small one, with two elbow servos). Don't edit the geometry by hand. -->
+  <compiler angle="degree" meshdir="meshes" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="10"/>
+  <visual><global offwidth="1920" offheight="1080"/></visual>
+  <default>
+    <default class="servo">
+      <joint damping="0.017" armature="0.0005" frictionloss="0.005"/>
+      <position kp="8" dampratio="1" forcerange="-0.176 0.176" inheritrange="1"/>
+      <default class="pair">
+        <joint damping="0.034" armature="0.001" frictionloss="0.01"/>
+        <position kp="16" forcerange="-0.352 0.352"/>
+      </default>
+    </default>
+    <default class="visual"><geom type="mesh" contype="0" conaffinity="0" group="2" mass="0"/></default>
+    <default class="tile"><geom type="mesh" contype="0" conaffinity="0" group="4" mass="0"/></default>
+    <default class="collision"><geom type="mesh" group="3" mass="0" rgba=".8 .3 .3 .4"/></default>
+  </default>
+  <asset>
+    <mesh name="base_box" file="base_box.stl" inertia="shell"/>
+    <mesh name="shoulder" file="shoulder.stl" inertia="shell"/>
+    <mesh name="upper_arm_two" file="upper_arm_two.stl" inertia="shell"/>
+    <mesh name="axis_block" file="axis_block.stl" inertia="shell"/>
+    <mesh name="forearm" file="forearm.stl" inertia="shell"/>
+    <mesh name="gripper_base" file="gripper_base.stl" inertia="shell"/>
+    <mesh name="gripper_jaw" file="gripper_jaw.stl" inertia="shell"/>
+    <mesh name="wrist_pin" file="wrist_pin.stl" inertia="shell"/>
+    <mesh name="sticker_tile" file="sticker_tile.stl" inertia="shell"/>
+    <mesh name="servo" file="servo.stl" inertia="shell"/>
+    <mesh name="horn" file="horn.stl" inertia="shell"/>
+    <mesh name="pca" file="pca.stl" inertia="shell"/>
+    <mesh name="breadboard" file="breadboard.stl" inertia="shell"/>
+    <mesh name="nano" file="nano.stl" inertia="shell"/>
+    <mesh name="servo_plug" file="servo_plug.stl" inertia="shell"/>
+    <mesh name="jumper" file="jumper.stl" inertia="shell"/>
+    <material name="printed" rgba=".45 .46 .47 1"/>
+    <material name="servo" rgba=".05 .05 .055 1"/>
+    <material name="horn" rgba=".92 .92 .9 1"/>
+    <material name="pca" rgba=".09 .2 .5 1"/>
+    <material name="nano" rgba=".08 .3 .55 1"/>
+    <material name="breadboard" rgba=".9 .9 .9 1"/>
+    <material name="plug" rgba=".06 .06 .06 1"/>
+    <material name="tile" rgba=".95 .95 .93 1"/>
+  </asset>
+  <worldbody>
+    <body name="base_link">
+      <inertial pos="-0.0217363 -5.65e-05 0.0266099" mass="0.41175" fullinertia="0.0003696 0.0008498 0.0009783 8.733e-06 -7.802e-05 3.096e-07"/>
+      <geom name="base" class="visual" mesh="base_box" material="printed"/>
+      <geom class="collision" mesh="base_box"/>
+      <geom name="base_servo" class="visual" mesh="servo" material="servo" pos="0 0 0.05" quat="0 0 0 1"/>
+      <geom name="pca9685" class="visual" mesh="pca" material="pca" pos="-0.0955 -0.0346 0.0064"/>
+      <geom name="breadboard" class="visual" mesh="breadboard" material="breadboard" pos="-0.09035 0.0157 0.0024"/>
+      <geom name="nano" class="visual" mesh="nano" material="nano" pos="-0.11067 0.01951 0.01165"/>
+      <geom name="servo_plugs_0" class="visual" mesh="servo_plug" material="plug" pos="-0.0885 -0.03065 0.0105"/>
+      <geom name="servo_plugs_1" class="visual" mesh="servo_plug" material="plug" pos="-0.08596 -0.03065 0.0105"/>
+      <geom name="servo_plugs_2" class="visual" mesh="servo_plug" material="plug" pos="-0.08342 -0.03065 0.0105"/>
+      <geom name="servo_plugs_3" class="visual" mesh="servo_plug" material="plug" pos="-0.05548 -0.03065 0.0105"/>
+      <geom name="servo_plugs_4" class="visual" mesh="servo_plug" material="plug" pos="-0.05294 -0.03065 0.0105"/>
+      <geom name="servo_plugs_5" class="visual" mesh="servo_plug" material="plug" pos="-0.04786 -0.03065 0.0105"/>
+      <geom name="servo_plugs_6" class="visual" mesh="servo_plug" material="plug" pos="-0.04532 -0.03065 0.0105"/>
+      <geom name="servo_plugs_7" class="visual" mesh="servo_plug" material="plug" pos="-0.04278 -0.03065 0.0105"/>
+      <geom name="servo_plugs_8" class="visual" mesh="servo_plug" material="plug" pos="-0.04024 -0.03065 0.0105"/>
+      <geom name="nano_jumpers_0" class="visual" mesh="jumper" material="plug" pos="-0.09289 0.00935 0.01165"/>
+      <geom name="nano_jumpers_1" class="visual" mesh="jumper" material="plug" pos="-0.09035 0.00935 0.01165"/>
+      <geom name="nano_jumpers_2" class="visual" mesh="jumper" material="plug" pos="-0.08273 0.00935 0.01165"/>
+      <geom name="nano_jumpers_3" class="visual" mesh="jumper" material="plug" pos="-0.07765 0.00935 0.01165"/>
+      <geom name="board_jumpers_0" class="visual" mesh="jumper" material="plug" pos="-0.095 -0.01555 0.00925" quat="0.5 -0.5 -0.5 0.5"/>
+      <geom name="board_jumpers_1" class="visual" mesh="jumper" material="plug" pos="-0.095 -0.02063 0.00925" quat="0.5 -0.5 -0.5 0.5"/>
+      <geom name="board_jumpers_2" class="visual" mesh="jumper" material="plug" pos="-0.095 -0.02317 0.00925" quat="0.5 -0.5 -0.5 0.5"/>
+      <geom name="board_jumpers_3" class="visual" mesh="jumper" material="plug" pos="-0.095 -0.02571 0.00925" quat="0.5 -0.5 -0.5 0.5"/>
+      <body name="shoulder_link" pos="0 0 0.056">
+        <inertial pos="4.51e-05 0 0.0104287" mass="0.02127" fullinertia="3.487e-06 5.711e-06 4.905e-06 2.243e-12 5.414e-09 7.062e-14"/>
+        <joint name="base" class="servo" axis="0 0 1" range="-90 90"/>
+        <geom name="shoulder" class="visual" mesh="shoulder" material="printed"/>
+        <geom class="collision" mesh="shoulder"/>
+        <geom name="base_horn" class="visual" mesh="horn" material="horn" pos="0 0 -0.006"/>
+        <geom name="shoulder_horns_0" class="visual" mesh="horn" material="horn" pos="0 0.02125 0.024" quat="0.5 0.5 -0.5 0.5"/>
+        <geom name="shoulder_horns_1" class="visual" mesh="horn" material="horn" pos="0 -0.02125 0.024" quat="0.5 -0.5 -0.5 -0.5"/>
+        <body name="upper_arm_link" pos="0 0 0.024">
+          <inertial pos="0.017779 0 0.0001913" mass="0.06606" fullinertia="4.851e-05 3.418e-05 8.065e-05 -3.923e-13 -2.134e-09 2.681e-12"/>
+          <joint name="shoulder" class="pair" axis="0 -1 0" range="0 180"/>
+          <geom name="upper_arm" class="visual" mesh="upper_arm_two" material="printed"/>
+          <geom class="collision" mesh="upper_arm_two"/>
+          <geom name="shoulder_servos_0" class="visual" mesh="servo" material="servo" pos="0 0.02165 0" quat="0.707107 0.707107 0 0"/>
+          <geom class="collision" mesh="servo" pos="0 0.02165 0" quat="0.707107 0.707107 0 0"/>
+          <geom name="shoulder_servos_1" class="visual" mesh="servo" material="servo" pos="0 -0.02165 0" quat="0.707107 -0.707107 0 0"/>
+          <geom class="collision" mesh="servo" pos="0 -0.02165 0" quat="0.707107 -0.707107 0 0"/>
+          <geom name="elbow_servo" class="visual" mesh="servo" material="servo" pos="0.045 0.02165 0" quat="0.707107 0.707107 0 0"/>
+          <geom class="collision" mesh="servo" pos="0.045 0.02165 0" quat="0.707107 0.707107 0 0"/>
+          <geom name="elbow_servo_r" class="visual" mesh="servo" material="servo" pos="0.045 -0.02165 0" quat="0.707107 -0.707107 0 0"/>
+          <geom class="collision" mesh="servo" pos="0.045 -0.02165 0" quat="0.707107 -0.707107 0 0"/>
+          <geom name="sticker_tiles_0" class="tile" mesh="sticker_tile" material="tile" pos="-0.0055 0.04095 0" quat="0.707107 0.707107 0 0"/>
+          <geom name="sticker_tiles_1" class="tile" mesh="sticker_tile" material="tile" pos="-0.0055 -0.04095 0" quat="0.707107 -0.707107 0 0"/>
+          <geom name="sticker_tiles_2" class="tile" mesh="sticker_tile" material="tile" pos="0.0395 0.04095 0" quat="0.707107 0.707107 0 0"/>
+          <geom name="sticker_tiles_5" class="tile" mesh="sticker_tile" material="tile" pos="0.0395 -0.04095 0" quat="0.707107 -0.707107 0 0"/>
+          <body name="elbow_link" pos="0.045 0 0">
+            <inertial pos="-0.0004493 0 0.0044779" mass="0.01864" fullinertia="1.727e-06 2.148e-06 1.373e-06 -1.086e-12 7.672e-08 -4.281e-14"/>
+            <joint name="elbow" class="pair" axis="0 -1 0" range="-100 0"/>
+            <geom name="elbow_block" class="visual" mesh="axis_block" material="printed"/>
+            <geom class="collision" mesh="axis_block"/>
+            <geom name="elbow_horn" class="visual" mesh="horn" material="horn" pos="0 0.02125 0" quat="0.5 0.5 -0.5 0.5"/>
+            <geom name="elbow_horn_r" class="visual" mesh="horn" material="horn" pos="0 -0.02125 0" quat="0.5 -0.5 -0.5 -0.5"/>
+            <geom name="forearm_servo" class="visual" mesh="servo" material="servo" pos="0.004 0 0" quat="0.707107 0 0.707107 0"/>
+            <geom class="collision" mesh="servo" pos="0.004 0 0" quat="0.707107 0 0.707107 0"/>
+            <body name="forearm_link" pos="0.01 0 0">
+              <inertial pos="0.0219734 -0.0177296 0.0004561" mass="0.02060" fullinertia="6.52e-06 2.674e-06 8.553e-06 1.362e-06 3.601e-08 -1.934e-07"/>
+              <joint name="forearm" class="servo" axis="1 0 0" range="-90 90"/>
+              <geom name="forearm" class="visual" mesh="forearm" material="printed" quat="0 1 0 0"/>
+              <geom class="collision" mesh="forearm" quat="0 1 0 0"/>
+              <geom name="forearm_horn" class="visual" mesh="horn" material="horn" pos="-0.006 0 0" quat="0.5 -0.5 0.5 -0.5"/>
+              <geom name="wrist_servo" class="visual" mesh="servo" material="servo" pos="0.031 -0.02165 0" quat="0.707107 -0.707107 0 0"/>
+              <geom class="collision" mesh="servo" pos="0.031 -0.02165 0" quat="0.707107 -0.707107 0 0"/>
+              <geom name="sticker_tiles_3" class="tile" mesh="sticker_tile" material="tile" pos="0.0255 -0.04095 0" quat="0.707107 -0.707107 0 0"/>
+              <body name="wrist_link" pos="0.031 0 0">
+                <inertial pos="-0.0004476 5.59e-05 0.0044606" mass="0.01871" fullinertia="1.733e-06 2.14e-06 1.387e-06 -4.69e-10 7.686e-08 4.663e-09"/>
+                <joint name="wrist" class="servo" axis="0 -1 0" range="-90 70"/>
+                <geom name="wrist_block" class="visual" mesh="axis_block" material="printed"/>
+                <geom class="collision" mesh="axis_block"/>
+                <geom name="wrist_horn" class="visual" mesh="horn" material="horn" pos="0 -0.02125 0" quat="0.5 -0.5 -0.5 -0.5"/>
+                <geom name="pivot_pins" class="visual" mesh="wrist_pin" material="printed" pos="0 0.008 0" quat="0.5 -0.5 -0.5 -0.5"/>
+                <geom name="tool_servo" class="visual" mesh="servo" material="servo" pos="0.004 0 0" quat="0.707107 0 0.707107 0"/>
+                <geom class="collision" mesh="servo" pos="0.004 0 0" quat="0.707107 0 0.707107 0"/>
+                <body name="hand_link" pos="0.01 0 0">
+                  <inertial pos="0.0166939 0.005293 -0.0116602" mass="0.02072" fullinertia="3.467e-06 2.974e-06 3.15e-06 1.117e-08 2.978e-07 5.035e-07"/>
+                  <joint name="tool" class="servo" axis="1 0 0" range="-90 90"/>
+                  <geom name="gripper_base" class="visual" mesh="gripper_base" material="printed"/>
+                  <geom class="collision" mesh="gripper_base"/>
+                  <geom name="tool_horn" class="visual" mesh="horn" material="horn" pos="-0.006 0 0" quat="0.5 0.5 0.5 0.5"/>
+                  <geom name="gripper_servo" class="visual" mesh="servo" material="servo" pos="0.018 0.0132 -0.0102" quat="0.707107 0 0 0.707107"/>
+                  <geom class="collision" mesh="servo" pos="0.018 0.0132 -0.0102" quat="0.707107 0 0 0.707107"/>
+                  <geom name="sticker_tiles_4" class="tile" mesh="sticker_tile" material="tile" pos="0.018 0.0077 -0.0295" quat="0.707107 0 0 0.707107"/>
+                  <site name="tip" pos="0.04 0 0.0012" size="0.002"/>
+                  <body name="finger_link" pos="0.018 0.0132 -0.0042">
+                    <inertial pos="0.0051985 -0.0038437 0.0045184" mass="0.00332" fullinertia="2.768e-07 2.492e-07 5.025e-07 8.897e-08 -7.572e-09 4.72e-09"/>
+                    <joint name="gripper" class="servo" axis="0 0 1" range="0 60"/>
+                    <geom name="gripper_jaw" class="visual" mesh="gripper_jaw" material="printed"/>
+                    <geom class="collision" mesh="gripper_jaw"/>
+                    <geom name="gripper_horn" class="visual" mesh="horn" material="horn" pos="0 0 -0.006" quat="0.819152 0 0 0.573576"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="base_link" body2="shoulder_link"/>
+    <!-- These hulls overlap, the real parts never do -->
+    <exclude body1="forearm_link" body2="hand_link"/>
+    <exclude body1="forearm_link" body2="upper_arm_link"/>
+  </contact>
+  <actuator>
+    <position name="base" joint="base" class="servo"/>
+    <position name="shoulder" joint="shoulder" class="pair"/>
+    <position name="elbow" joint="elbow" class="pair"/>
+    <position name="forearm" joint="forearm" class="servo"/>
+    <position name="wrist" joint="wrist" class="servo"/>
+    <position name="tool" joint="tool" class="servo"/>
+    <position name="gripper" joint="gripper" class="servo"/>
+  </actuator>
+  <keyframe>
+    <key name="home" qpos="0 1.8326 -1.6057 0 -0.663225 0 0.383972"/>
+  </keyframe>
+</mujoco>

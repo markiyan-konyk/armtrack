@@ -1,0 +1,9 @@
+mujoco
+numpy
+opencv-python
+pyserial
+torch
+torchvision
+timm
+optuna
+pytest

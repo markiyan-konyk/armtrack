@@ -1,0 +1,8 @@
+[
+  {"id": 0, "on": "shoulder_left servo", "link": "upper_arm_link", "middle": [-0.0055, 0.04095, 0.0], "normal": [0.0, 1.0, 0.0], "up": [1.0, -0.0, 0.0], "size": 0.018},
+  {"id": 1, "on": "shoulder_right servo", "link": "upper_arm_link", "middle": [-0.0055, -0.04095, 0.0], "normal": [0.0, -1.0, 0.0], "up": [1.0, 0.0, 0.0], "size": 0.018},
+  {"id": 2, "on": "elbow_left servo", "link": "upper_arm_link", "middle": [0.0395, 0.04095, 0.0], "normal": [0.0, 1.0, 0.0], "up": [1.0, -0.0, 0.0], "size": 0.018},
+  {"id": 3, "on": "wrist servo", "link": "forearm_link", "middle": [0.0255, -0.04095, 0.0], "normal": [0.0, -1.0, 0.0], "up": [1.0, 0.0, 0.0], "size": 0.018},
+  {"id": 4, "on": "gripper servo", "link": "hand_link", "middle": [0.018, 0.0077, -0.0295], "normal": [0.0, 0.0, -1.0], "up": [0.0, 1.0, 0.0], "size": 0.018},
+  {"id": 5, "on": "elbow_right servo", "link": "upper_arm_link", "middle": [0.0395, -0.04095, 0.0], "normal": [0.0, -1.0, 0.0], "up": [1.0, 0.0, 0.0], "size": 0.018}
+]
