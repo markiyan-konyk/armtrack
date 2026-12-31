@@ -236,6 +236,6 @@ Loss at the end, without the 3.649 that a perfect network would still pay for th
 - Fixed for the new round: cut-outs one row too high or low. The program stops if one ever comes out with the wrong size.
 - A test set of its own, `more_test`, 1,000 pictures: `val` has none of the hard light.
 - **The risk:** no real photo has been compared yet. If the real arm looks different, some of this has to be drawn again.
-- **`more_test` is drawn** (17:32): 887 of 1,000 kept, 107 not readable, 6 covered, 0 doubles (`pictures/more_test/report.md`). Most is thrown away with the lamp behind the arm (15 of 43), under the desk lamp (25 of 121) and at night (14 of 78). 24 of it and 24 of the first 850 of `more` looked at with their points: all right. Three of the 48 are nearly too dark.
+- **`more_test` is drawn** (17:32): 887 of 1,000 kept, 107 not readable, 6 covered, 0 doubles (`pictures/more_test/report.md`). Most is thrown away with the lamp behind the arm (15 of 43), under the desk lamp (25 of 121) and at night (14 of 78). 24 of it and 24 of the first 152 kept of `more` looked at with their points: all right. Three of the 48 are nearly too dark.
 - **Dark pictures in the training:** `train.py --dark 0.15` lets that share of the pictures stay at 0.35 to 0.9 of the usual brightness, with up to twice the grain. Off by default, then every picture is the same as before (checked). Not used in a training yet.
 - A fault that stays: the clouds in stone and concrete are sometimes so big that they look like smoke.
