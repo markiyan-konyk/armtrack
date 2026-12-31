@@ -18,6 +18,7 @@ python tools/report.py pictures
 python tools/make.py status              # the big sets of the plan
 python learning/train.py first_M --sets simple=0.5 realistic=0.5     # pause it with: python learning/train.py pause
 python learning/score.py runs/first_M val
+python tools/live.py                     # both networks on the webcam, side by side
 ```
 
 ## Inside

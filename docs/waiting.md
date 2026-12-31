@@ -8,4 +8,5 @@ First: `cd ~/armtrack && source .venv/bin/activate`. In `shoot.py`, space takes 
 - [ ] **A chessboard in front of the C270,** 15 photos at different angles, for the lens: `python tools/shoot.py private/photos/chessboard`
 - [ ] **Three lengths with a caliper** on the finished arm: Claude writes here which ones.
 - [ ] **6 and 7 Jan, the ten poses,** measured twice: `truth.md`. Claude gives the poses.
+- [ ] **When the arm is together, before anything is measured:** both networks on the webcam: `python tools/live.py`. Leave the arm in one pose, put the camera in five places, space at each. N for a new pose. Three to five poses. Q prints how far the angles spread.
 - [ ] **When it suits:** 5 photos of the empty desk and 5 of the rug from the holder, by day and with a lamp: `python tools/shoot.py private/photos/empty`

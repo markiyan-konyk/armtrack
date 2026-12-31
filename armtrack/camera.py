@@ -1,4 +1,7 @@
 """The webcam: its lens, where it stands, and where things show up in its picture."""
+from pathlib import Path
+
+import cv2
 import numpy as np
 
 WIDTH, HEIGHT = 1280, 720
@@ -53,3 +56,18 @@ def random_front_camera(rng, whole, f, around=(-90, 90), up=(0, 85), far=(0.35, 
             fits = np.ptp(p, 0).max() < 0.93 * HEIGHT  # the square around the arm must fit too
             if fits and p.min() > margin and p[:, 0].max() < WIDTH - margin and p[:, 1].max() < HEIGHT - margin:
                 return eye, turn, dict(around=np.degrees(a), up=np.degrees(u), distance=distance)
+
+
+def webcam(source=None):
+    """The C270 at 1280 x 720, or another camera by its number."""
+    if source is None:
+        names = [f for f in Path("/sys/class/video4linux").glob("video*/name") if "C270" in f.read_text() or "046d:0825" in f.read_text()]
+        numbers = [int(f.parent.name[5:]) for f in names if (f.parent / "index").read_text().strip() == "0"]
+        if not numbers:
+            raise SystemExit("No C270 found. Plug it in, or give the number of another camera")
+        source = min(numbers)
+    camera = cv2.VideoCapture(int(source))
+    camera.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
+    camera.set(cv2.CAP_PROP_FRAME_WIDTH, WIDTH)
+    camera.set(cv2.CAP_PROP_FRAME_HEIGHT, HEIGHT)
+    return camera

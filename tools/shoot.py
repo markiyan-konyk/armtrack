@@ -11,16 +11,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from armtrack.camera import webcam
+
 out = Path(sys.argv[1] if len(sys.argv) > 1 else "private/photos")
-found = [f.parent for f in Path("/sys/class/video4linux").glob("video*/name") if "C270" in f.read_text() and (f.parent / "index").read_text().strip() == "0"]
-if len(sys.argv) < 3 and not found:
-    sys.exit("No C270 found. Plug it in, or give the number of another camera after the folder")
-source = sys.argv[2] if len(sys.argv) > 2 else found[0].name[5:]
 out.mkdir(parents=True, exist_ok=True)
-camera = cv2.VideoCapture(int(source) if source.isdigit() else source)
-camera.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-camera.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+camera = webcam(sys.argv[2] if len(sys.argv) > 2 else None)
 taken, locked = 0, False
 while True:
     ok, picture = camera.read()

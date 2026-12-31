@@ -220,3 +220,10 @@ Loss at the end, without the 3.649 that a perfect network would still pay for th
 - **Not shown:** how much of the gain is there only because the test comes from the same renderer. Only real photos can tell. And it's one training each.
 
 **Proposed to Mark, not decided:** five trainings from `first_S`, 20,000 steps each: simple only (the check: is it just more training?), and with 2,500, 5,000, 10,000 and 18,794 realistic pictures. Fit a curve, guess the result with 38,000, draw 20,000 more, see if the guess was right.
+
+**Both networks on the webcam:** `tools/live.py`, asked for by Mark. He drags a square around the arm, sees the points, the angles and the outline of the arm from both networks next to each other, about 26 pictures per second. The angles take 0.25 s more.
+- **A real test without measuring:** one pose, seen from several places, must give the same angles every time. The tool prints how far they spread. It can't see an error that is always the same.
+- Checked with 58 simulated pictures of `val`: the same angles as `score.py`, but for 0.4° (middle), because it takes the lens as 55° and `score.py` knows the exact one. The whole program ran on one simulated picture. **Not tried with the real camera yet:** Mark does that.
+- How well the found arm fits its points says nothing about right or wrong: on `val`, `first_M`, 1.4 px (middle) in good pictures, 1.6 px in clearly wrong ones.
+- **Found:** the C270 calls itself "UVC Camera (046d:0825)", so `shoot.py` would not have found it. Fixed for both.
+- **Found:** the 16-bit numbers in `score.py` make the points slightly worse. Exact ones: `first_M` 1.45 instead of 1.55 px, `first_S` 2.27 instead of 2.33, but the angles hardly change (1.93° to 1.92°, 3.24° to 3.23°). `live.py` uses exact ones, `score.py` stays as it is so that the numbers above can still be compared.
