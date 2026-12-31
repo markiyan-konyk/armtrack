@@ -43,3 +43,4 @@ Also by Claude in the chat.
 - `tools/make.py` draws all sets and carries on after a crash. Tried with a few pictures per set.
 - `training.md`: twelve families of networks, three kinds of data, fair tuning. A plan, nothing trained.
 - `rounds/1.zip` is the renderer of 29 Dec, afternoon (3 of 10), for the main question of the article.
+- **Set up on the laptop:** private repo, `.venv` (6.2 GB), 12 of 12 tests pass. At first pytest crashed: the shell loads ROS, whose pytest plugins need `lark`. `pytest.ini` now skips them.
