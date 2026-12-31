@@ -135,8 +135,9 @@ def redraw(x, m, t, size, fill):
     return F.avg_pool2d(F.grid_sample(x - fill, grid.to(x), mode="bilinear", padding_mode="zeros", align_corners=False) + fill, 2)
 
 
-def prepare(batch, size, seed, strong=1.0, device="cuda"):
-    """A batch from the loading processes -> pictures 0..1 with a new webcam and new changes, points in network pixels, which can be seen."""
+def prepare(batch, size, seed, strong=1.0, device="cuda", dark=0.0):
+    """`dark`: share of pictures that stay darker than a webcam likes, with more grain, as at night.
+    A batch from the loading processes -> pictures 0..1 with a new webcam and new changes, points in network pixels, which can be seen."""
     step, x, points, visible, crop = batch
     n, rng = len(points), np.random.default_rng([seed, 5, int(step)])
     points, visible, crop = (v.to(device, non_blocking=True) for v in (points, visible, crop))
@@ -152,7 +153,14 @@ def prepare(batch, size, seed, strong=1.0, device="cuda"):
     for y in x:
         part = slice(at, at := at + len(y))
         y = table[y.to(device, non_blocking=True).permute(0, 3, 1, 2).flip(1).int()]
-        y = webcam_gpu.webcam(y, crop[part], webcam_gpu.settings(rng, len(y)), rng)
+        look = webcam_gpu.settings(rng, len(y))
+        if dark:  # own dice, so that everything else stays the same
+            dice = np.random.default_rng([seed, 6, int(step), at])
+            on = dice.random(len(y)) < dark
+            look["exposure"] = np.where(on, dice.uniform(0.35, 0.9, len(y)), look["exposure"])
+            for k in ("noise", "blotches"):
+                look[k] = np.where(on, look[k] * dice.uniform(1, 2, len(y)), look[k])
+        y = webcam_gpu.webcam(y, crop[part], look, rng)
         inside = torch.arange(y.shape[2], device=device)[None] < crop[part, None]
         y = torch.where(inside[:, None, :, None] & inside[:, None, None, :], y, fill[part].to(y))
         done.append(redraw(y.float(), m[part], t[part], size, fill[part]))

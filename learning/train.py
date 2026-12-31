@@ -65,7 +65,7 @@ def train(s, out):
     out.mkdir(parents=True, exist_ok=True)
     PAUSE.unlink(missing_ok=True)
     if (out / "settings.json").exists():
-        old = {"start": "", **json.loads((out / "settings.json").read_text())}  # runs from before `start` existed
+        old = {"start": "", "dark": 0.0, **json.loads((out / "settings.json").read_text())}  # runs from before these existed
         different = {k: (old.get(k), v) for k, v in s.items() if old.get(k) != v and k not in ("workers", "commit", "started", "torch")}
         if different:
             sys.exit(f"{out} exists with other settings {different}. Take another name")
@@ -126,7 +126,7 @@ def train(s, out):
             for group in opt.param_groups:
                 group["lr"] = rate(step, s)
             with torch.no_grad():
-                x, points, visible = prepare(batch, s["size"], s["seed"], s["strong"])
+                x, points, visible = prepare(batch, s["size"], s["seed"], s["strong"], dark=s["dark"])
             with torch.autocast("cuda", torch.bfloat16):
                 maps = run(x.contiguous(memory_format=torch.channels_last))
             this = loss(maps, points, visible, s["size"], s["spot"], s["hidden"])
@@ -200,6 +200,7 @@ if __name__ == "__main__":
         p.add_argument(f"--{name}", type=int, default=value)
     for name, value in dict(lr=1e-3, decay=0.02, warm=0.05, average=0.9995, spot=1.5, hidden=0.3, strong=1.0, clip=5.0).items():
         p.add_argument(f"--{name}", type=float, default=value)
+    p.add_argument("--dark", type=float, default=0.0, help="share of pictures that stay dark, as at night")
     p.add_argument("--start", default="", help="begin with the weights of a finished run, for example runs/first_S")
     p.add_argument("--compile", type=int, default=0)
     s = vars(p.parse_args())

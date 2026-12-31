@@ -101,7 +101,7 @@ Drawn from 31 Dec 2026 on. The first round stays as it is above. Nothing here is
 | colours | 5% | two or three lamps of different colours |
 
 - `garden`: sun in 65%, 5° to 72° high from any side, else clouds.
-- In `night` and `dim` the webcam doesn't reach its usual brightness: 0.35 to 0.9 of it. **Only in the finished pictures:** `clean/` files don't show how dark a room was. It is written down as `level`, and the training doesn't use it yet.
+- In `night` and `dim` the webcam doesn't reach its usual brightness: 0.35 to 0.9 of it. **Only in the finished pictures:** `clean/` files don't show how dark a room was. It is written down as `level`. In training, `--dark` keeps a share of the pictures dark by chance (off by default).
 - Also thrown away: more than `LOST = 0.25` of the points in pure black or burnt white.
 
 All shares and ranges in this section are **chosen**. What really came out is counted by `tools/report.py`: publish those counts, not this list.
