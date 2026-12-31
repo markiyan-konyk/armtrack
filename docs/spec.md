@@ -83,6 +83,27 @@ Lamps stand in any direction around the arm, 8° to 85° high, evenly over the s
 
 **Cables:** nine servo cables of three wires (brown, red, orange), two extensions, USB and power, which run on until they leave the picture. `mess` from 0 (tied) to 1 (jungle), middle about 0.4.
 
+### The second round (`render/more.py`, sets `more` and `more_test`)
+Drawn from 31 Dec 2026 on. The first round stays as it is above. Nothing here is modelled after Mark's home. 35% of the cameras in the good zone instead of 60%, `more_test` 0%.
+
+- **Places, parts of 20:** `workshop` 3, `new_desk` 3, `new_floor` 3 (the desk and the floor of the first round with the new light), `kitchen` 2, `lab` 2, `living` 2, `garage` 2, `garden` 2, `studio` 1.
+- **New surfaces and things:** stone, concrete, metal, worn wood, cutting mats, wall tiles, pegboard. Spools, plants, jars, plates, headphones, toolboxes, loose servos with cables, and grey printed parts that look like pieces of the arm. Sofas, curtains, shelves, hedges, fences.
+- **Light** (all but `garden`): the seven moods above 42%, and seven new ones 58%:
+
+| New mood | Share | What is on |
+|---|---|---|
+| harsh | 14% | a lamp of 1 to 4 cm, 0.3 to 1 m away, straight at the arm |
+| desk_lamp | 13% | a real desk lamp beside or behind the arm, shining on the table |
+| night | 8% | one weak glow of a screen or a small light |
+| blinds | 7% | sun through slats: stripes of shadow |
+| strip | 5% | a long thin light, half of them coloured |
+| behind | 5% | the lamp behind the arm, seen from the camera |
+| colours | 5% | two or three lamps of different colours |
+
+- `garden`: sun in 65%, 5° to 72° high from any side, else clouds.
+- In `night` and `dim` the webcam doesn't reach its usual brightness: 0.35 to 0.9 of it. **Only in the finished pictures:** `clean/` files don't show how dark a room was. It is written down as `level`, and the training doesn't use it yet.
+- Also thrown away: more than `LOST = 0.25` of the points in pure black or burnt white.
+
 All shares and ranges in this section are **chosen**. What really came out is counted by `tools/report.py`: publish those counts, not this list.
 
 ## 5. Drawing

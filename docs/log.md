@@ -227,3 +227,13 @@ Loss at the end, without the 3.649 that a perfect network would still pay for th
 - How well the found arm fits its points says nothing about right or wrong: on `val`, `first_M`, 1.4 px (middle) in good pictures, 1.6 px in clearly wrong ones.
 - **Found:** the C270 calls itself "UVC Camera (046d:0825)", so `shoot.py` would not have found it. Fixed for both.
 - **Found:** the 16-bit numbers in `score.py` make the points slightly worse. Exact ones: `first_M` 1.45 instead of 1.55 px, `first_S` 2.27 instead of 2.33, but the angles hardly change (1.93° to 1.92°, 3.24° to 3.23°). `live.py` uses exact ones, `score.py` stays as it is so that the numbers above can still be compared.
+
+**200,000 realistic pictures, step 2.4.** Mark decided it: he wants to try a network on realistic pictures only, and asked for more angles, dark rooms, harsh lamps on the arm and on the table, and new places. `render/more.py`, described in `spec.md` section 4.
+- About 13% are thrown away (45 of 360 in tests), more than the 6% of the first round, mostly at night and under a desk lamp. So about 208,000 have to be drawn.
+- Five Blenders at once: 0.47 s per picture, four 0.53, three 0.63 (measured on 40 for each). All of it: about 28 hours, about 28 GB.
+- 70 test pictures looked at, 35 of them with their points: all points where they belong. The first limit for black and burnt pictures was too soft, it went from 0.3 to 0.25.
+- The first round isn't touched: 5 old pictures redrawn, same answers, only rounding differences in the pixels.
+- Fixed for the new round: cut-outs one row too high or low. The program stops if one ever comes out with the wrong size.
+- A test set of its own, `more_test`, 1,000 pictures: `val` has none of the hard light.
+- **The risk:** no real photo has been compared yet. If the real arm looks different, some of this has to be drawn again.
+- **Left for the training:** clean files don't show how dark a room was. For dark pictures the webcam of the training must sometimes stay darker (`level` in the answers).
