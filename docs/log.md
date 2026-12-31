@@ -85,6 +85,6 @@ So: `simple` takes about 1 hour, all 27,500 realistic ones about 9.5 hours. Trai
 
 Judged twice, blind: the lowest score stays 1 (`pictures.md`). To the eye it is a big step, for a judge it isn't enough.
 
-**Step 2.1 done: 200,000 simple pictures** and 1,000 for the test, in 69 minutes, 9.5 GB, none missing, no doubles (`pictures/simple/report.md`). 85% patterned, one, two or three lamps a third each, main light a quarter from each side seen from the camera. Never fewer than 12 points seen, 24 in the middle. In 23 pictures a point lies up to 5 pixels outside the cut-out.
+**Step 2.1 done: 200,000 simple pictures** and 1,000 for the test, in 76 minutes, 9.5 GB, none missing, no doubles (`pictures/simple/report.md`). 85% patterned, one, two or three lamps a third each, main light a quarter from each side seen from the camera. Never fewer than 12 points seen, 24 in the middle. In 23 pictures a point lies up to 5 pixels outside the cut-out.
 
 **Step 2.3 started at 21:30,** `val`, `test`, `realistic`, `home_test`, `home`, with three Blenders in power-saver mode: about 1.1 s per picture while a short training test ran on the same card, processor 67 °C, card 65 °C. All of it: about 8 hours. It carries on after a crash with `BLENDERS=3 python tools/make.py val test realistic home_test home`.
