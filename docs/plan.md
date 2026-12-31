@@ -4,8 +4,8 @@ This is the work list. Claude ticks a step only when its proof is in `log.md`. A
 **M** = needs Mark: put it in `waiting.md` and go on with something else.
 
 ## 1. Start
-- [ ] **1.1 Speed.** Tests pass. Blender says `drawn by the GPU`. Seconds per realistic picture with 1 and 2 Blenders, simple pictures per second with 6 and 12 workers, training pictures per second of a ResNet-18 at 384. *Proof: a table, and the dates when drawing and training will be done.*
-- [ ] **1.2 Look first.** 20 pictures of every set with the points drawn on top. *Proof: they were looked at one by one, faults listed.*
+- [x] **1.1 Speed.** Tests pass. Blender says `drawn by the GPU`. Seconds per realistic picture with 1 and 2 Blenders, simple pictures per second with 6 and 12 workers, training pictures per second of a ResNet-18 at 384. *Proof: a table, and the dates when drawing and training will be done.*
+- [x] **1.2 Look first.** 20 pictures of every set with the points drawn on top. *Proof: they were looked at one by one, faults listed.*
 
 ## 2. Pictures
 - [ ] **2.1 Simple:** `python tools/make.py simple simple_test` in the background. Meanwhile write `learning/`. *Proof: `report.md`.*

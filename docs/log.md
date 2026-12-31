@@ -45,3 +45,24 @@ Also by Claude in the chat.
 - `rounds/1.zip` is the renderer of 29 Dec, afternoon (3 of 10), for the main question of the article.
 - **Set up on the laptop:** private repo, `.venv` (6.2 GB), 12 of 12 tests pass. At first pytest crashed: the shell loads ROS, whose pytest plugins need `lark`. `pytest.ini` now skips them.
 - **The repo is public now.** Checked first: no real photos, passwords or home address in the files or the history, no hidden data in the two pictures in `docs/`.
+
+**Step 1.1, speed on the laptop.** RTX 4060 laptop, 22 threads. The laptop was in power-saver mode; everything here was measured with `powerprofilesctl launch -p performance`, which lasts only as long as the command.
+
+| | Measured | On how much |
+|---|---|---|
+| Realistic picture, 1 Blender | 1.7 s | 24 pictures, drawn by the GPU |
+| Realistic picture, 2 Blenders | **1.2 s** | 48 pictures. The card is only about 20% busy: the processor is the limit |
+| Simple pictures, 6 / 12 / 20 workers | 46 / **55** / 36 per second | 1,200 each |
+| ResNet-18, 384 pixels, heatmaps | 215 training pictures per second | upper limit: random pictures already on the card, no loading, no webcam filters |
+| the same at 256 pixels | 479 | |
+| ResNet-50 / ConvNeXt tiny, 384 | 92 / 78 | |
+
+So: `simple` takes about 1 hour, all 27,500 realistic ones about 9.5 hours. Training is the long part. `training.md` guessed 250 per second; with 215 one full training of a ResNet-18 takes 5.2 hours, of a ResNet-50 12 hours.
+
+**Step 1.2, looked at 20 pictures of every set with the points on top.** For the test sets, pictures with the same settings and other numbers (700000 and up), so that `test` stays unseen. The points sit where they should. None was thrown away. Faults:
+
+- **Simple, fixed:** the arm was cut off in 19 of 1,200 pictures, by up to 5.3% of the width, because only the 36 points were kept inside. Now the whole outline is, as in the realistic ones: 0 of 1,200.
+- **Simple, fixed:** points behind cables were called visible. About 7% of the points that the arm itself doesn't hide. Now calculated, and compared with the drawn depth: 99.7% the same on 3,813 points (sim).
+- **Simple, left:** servos are flat black, bright parts are plain white.
+- **Realistic:** edges of patterns have stairs like big pixels. Rugs are flat, without loops. Plugs hang in the air, cables are stiff. Few things around the arm. That is for step 2.2.
+- **Real photos are there:** 16 webcam photos (11 desk, 5 rug) in `private/photos`, but 640 x 480, not 1280 x 720. Against them ours are too sharp, and the real rug has thick loops that throw little shadows.

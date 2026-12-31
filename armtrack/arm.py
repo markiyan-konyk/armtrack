@@ -21,10 +21,19 @@ class Arm:
         self.links = np.array([self.model.body(p["link"]).id for p in points])
         self.local = np.array([p["xyz"] for p in points])
         self.solid = [g for g in range(self.model.ngeom) if self.model.geom_group[g] == 2]
+        self.far = {}  # the outermost corners of every mesh
+        for k in {self.model.geom_dataid[g] for g in self.solid}:
+            v = self.model.mesh_vert[self.model.mesh_vertadr[k]:][: self.model.mesh_vertnum[k]]
+            self.far[k] = v[np.unique((v @ np.random.default_rng(0).normal(size=(60, 3)).T).argmax(0))]
 
     def set(self, q):
         self.data.qpos[:] = q
         mujoco.mj_forward(self.model, self.data)
+
+    def outline(self):
+        """Points on the outside of every part, to see whether the whole arm is in the picture. Call set(q) first."""
+        d, m = self.data, self.model
+        return np.concatenate([d.geom_xpos[g] + self.far[m.geom_dataid[g]] @ d.geom_xmat[g].reshape(3, 3).T for g in self.solid])
 
     def points(self, q, links=None, local=None):
         """Where the points are, in metres, in the frame of the base."""

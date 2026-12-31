@@ -42,20 +42,13 @@ model, data = arm.model, arm.data
 scene.render.resolution_x, scene.render.resolution_y = camera.WIDTH, camera.HEIGHT
 scene.render.use_border = scene.render.use_crop_to_border = True
 
-meshes, hulls = {}, {}
+meshes = {}
 for g in arm.solid:
     k = model.geom_dataid[g]
     if k not in meshes:
         v = model.mesh_vert[model.mesh_vertadr[k]:][: model.mesh_vertnum[k]]
         f = model.mesh_face[model.mesh_faceadr[k]:][: model.mesh_facenum[k]]
         meshes[k] = (v, f)
-        ways = np.random.default_rng(0).normal(size=(60, 3))
-        hulls[k] = v[np.unique((v @ ways.T).argmax(0))]
-
-
-def outline():
-    """Points on the outside of every part, to see whether the whole arm is in the picture."""
-    return np.concatenate([data.geom_xpos[g] + hulls[model.geom_dataid[g]] @ data.geom_xmat[g].reshape(3, 3).T for g in arm.solid])
 
 
 def bolts():
@@ -111,7 +104,7 @@ for i in range(first, first + count):
     q = arm.random_pose(rng)
     arm.set(q)
     f = camera.focal(rng.normal(55, 1.5))
-    whole = outline()
+    whole = arm.outline()
     eye, turn, spot = camera.random_front_camera(rng, whole, f, **camera.zone(rng, ZONE))
     place = str(rng.choice(list(mix), p=np.array(list(mix.values())) / sum(mix.values())))
     chosen = rooms.PLACES[place](rng)

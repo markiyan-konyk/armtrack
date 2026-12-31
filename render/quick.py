@@ -26,6 +26,7 @@ from armtrack.arm import FILE, Arm
 from webcam import read_clean, webcam, write_clean
 
 N = 384  # pixels of a file
+PLUG = np.array([0.0071, 0.0039, 0.00135])  # half its size
 
 arm = Arm()
 spec = mujoco.MjSpec.from_file(str(FILE))
@@ -51,19 +52,44 @@ def smooth(path, rounds=2):
     return path
 
 
+def apart(p, q, a, b):
+    """The smallest distance between the line p-q and each of the lines a-b."""
+    u, v, w = q - p, b - a, p - a
+    uu, uv, vv, uw, vw = u @ u, v @ u, np.maximum((v * v).sum(1), 1e-12), w @ u, (v * w).sum(1)
+    s = np.clip((uv * vw - vv * uw) / np.maximum(uu * vv - uv ** 2, 1e-15), 0, 1)
+    t = np.clip((uv * s + vw) / vv, 0, 1)
+    s = np.clip((uv * t - uw) / uu, 0, 1)
+    return np.linalg.norm(w + s[:, None] * u - t[:, None] * v, axis=1)
+
+
+def behind_cable(eye, at, wires, plugs):
+    """Which points have a wire or a plug in front of them."""
+    a, b = (np.concatenate([p[c] for p, *_ in wires]) for c in (slice(None, -1), slice(1, None)))
+    thick = np.concatenate([[r] * (len(p) - 1) for p, r, _ in wires])
+    hidden = np.zeros(len(at), bool)
+    for k, p in enumerate(at):
+        end = p - 0.003 * (p - eye) / np.linalg.norm(p - eye)
+        hidden[k] = (apart(eye, end, a, b) < thick).any()
+        for middle, axes, _ in plugs:
+            start, way = (eye - middle) @ axes, (end - eye) @ axes
+            sides = np.sort(np.stack([(-PLUG - start) / way, (PLUG - start) / way]), 0)
+            hidden[k] |= max(sides[0].max(), 0) < min(sides[1].min(), 1)
+    return hidden
+
+
 def add_cables(scene, rng):
     wires, plugs, chosen = cables.paths(arm, rng)
+    wires = [(smooth(path), radius, shade) for path, radius, shade in wires]
     for path, radius, shade in wires:
-        path = smooth(path)
         for a, b in zip(path[:-1], path[1:]):
             g = scene.geoms[scene.ngeom]
             mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_CAPSULE, np.zeros(3), np.zeros(3), np.zeros(9), np.array([*np.array(shade) ** (1 / 2.2), 1], np.float32))
             mujoco.mjv_connector(g, mujoco.mjtGeom.mjGEOM_CAPSULE, radius, a, b)
             scene.ngeom += 1
     for middle, axes, shade in plugs:
-        mujoco.mjv_initGeom(scene.geoms[scene.ngeom], mujoco.mjtGeom.mjGEOM_BOX, np.array([0.0071, 0.0039, 0.00135]), middle, axes.flatten(), np.array([*np.array(shade) ** (1 / 2.2), 1], np.float32))
+        mujoco.mjv_initGeom(scene.geoms[scene.ngeom], mujoco.mjtGeom.mjGEOM_BOX, PLUG, middle, axes.flatten(), np.array([*np.array(shade) ** (1 / 2.2), 1], np.float32))
         scene.ngeom += 1
-    return chosen
+    return chosen, wires, plugs
 
 
 def light_up(rng):
@@ -85,15 +111,17 @@ def light_up(rng):
     return dict(mood=f"{on} lamps", main=max(chosen, key=lambda c: c["power"]), all=chosen)
 
 
-def draw_arm(rng, draw, zone=0.6, margin=25):
+def draw_arm(rng, draw, zone=0.6):
     """A random pose, camera and light. Returns the cut-out in linear light, how much of each pixel is arm, and what was chosen."""
     q = arm.random_pose(rng)
     data.qpos[:] = q
     f = camera.focal(rng.normal(55, 1.5))
     at = arm.points(q)
-    eye, turn, spot = camera.random_front_camera(rng, at, f, margin=margin, **camera.zone(rng, zone))
-    p = camera.project(at, turn, eye, f)
-    size = int(np.clip(np.ptp(p, 0).max() * rng.uniform(1.15, 1.7), 96, camera.HEIGHT))
+    arm.set(q)
+    whole = arm.outline()
+    eye, turn, spot = camera.random_front_camera(rng, whole, f, **camera.zone(rng, zone))
+    p = camera.project(whole, turn, eye, f)
+    size = int(np.clip(np.ptp(p, 0).max() * rng.uniform(1.1, 1.7), 96, camera.HEIGHT))
     corner = (p.min(0) + p.max(0)) / 2 - size / 2 + rng.uniform(-0.08, 0.08, 2) * size
     corner = np.clip(corner, p.max(0) + 4 - size, p.min(0) - 4)
     left, top = (int(v) for v in np.clip(corner, 0, [camera.WIDTH - size, camera.HEIGHT - size]))
@@ -106,7 +134,7 @@ def draw_arm(rng, draw, zone=0.6, margin=25):
     mujoco.mj_forward(model, data)
     arm.set(q)
     draw.update_scene(data, "webcam", show)
-    chosen = add_cables(draw.scene, rng)
+    chosen, wires, plugs = add_cables(draw.scene, rng)
     for c in draw.scene.camera:  # draw only the cut-out
         near = c.frustum_near / f
         c.frustum_top, c.frustum_bottom = -near * (top - camera.HEIGHT / 2), -near * (top + size - camera.HEIGHT / 2)
@@ -117,7 +145,8 @@ def draw_arm(rng, draw, zone=0.6, margin=25):
     full = (np.abs(depth[::-1] - EMPTY) > 1e-6).astype(np.float32)
     small = [cv2.resize(x, (N, N), interpolation=cv2.INTER_AREA) for x in (photo ** 2.2 * full[..., None], full)]
     arm.set(q)
-    return small[0], small[1], dict(q=q, eye=eye, turn=turn, f=float(f), crop=[left, top, size], points=p, visible=arm.visible(eye, at), camera=spot, cables=chosen, lights=lights, grey=float(grey))
+    seen = arm.visible(eye, at) & ~behind_cable(eye, at, wires, plugs)
+    return small[0], small[1], dict(q=q, eye=eye, turn=turn, f=float(f), crop=[left, top, size], points=camera.project(at, turn, eye, f), visible=seen, camera=spot, cables=chosen, lights=lights, grey=float(grey))
 
 
 EMPTY = 0.0  # depth where nothing was drawn: MuJoCo counts backwards
