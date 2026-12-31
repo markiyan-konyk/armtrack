@@ -25,7 +25,7 @@ Agreed with Mark on 30 Dec. Only this, in this order. Everything else below is *
 - [x] **1.2 Look first.** 20 pictures of every set with the points drawn on top. *Proof: they were looked at one by one, faults listed.*
 
 ## 2. Pictures
-- [ ] **2.1 Simple:** `python tools/make.py simple simple_test` in the background. Meanwhile write `learning/`. *Proof: `report.md`.*
+- [x] **2.1 Simple:** `python tools/make.py simple simple_test` in the background. Meanwhile write `learning/`. *Proof: `report.md`.*
 - [ ] **2.2 Better pictures: one round now, two more later** (the loop in `pictures.md`), **before** the 20,000: afterwards it is too late. Compare with the phone photos, or with the C270 if they are there. Light must stay different in every picture. *Proof: scores of every round in `log.md`, side by side in `private/rounds/`, `git tag round-3`, `round-4`...*
 - [ ] **2.3 Realistic:** `python tools/make.py val test realistic home_test home`, overnight. *Proof: `report.md` of each. Main light from all sides, nothing above 40% in one kind of room light.*
 

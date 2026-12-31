@@ -46,7 +46,7 @@ It is drawn again unless **the whole arm is in the picture**, at least 12 pixels
 
 Checked with 20,000 cameras (sim): 0 behind the shoulder, whole arm in the picture in all of them. Half of them aim more than 6° past the shoulder, 5% more than 13°. The middle of the arm lies between 28% and 72% of the picture's width in nine out of ten. Half the arms are between 328 and 519 pixels big.
 
-**The cut-out:** a square around the arm, 1.1 to 1.7 times its size, moved by up to 8%, never cutting off a part. The network gets this square, not the full picture. For real photos the square has to be found first: by hand at the start, by a detector later. Say which one was used.
+**The cut-out:** a square around the arm, 1.1 to 1.7 times its size, moved by up to 8%, with the whole arm inside. The outline is taken from a selection of corners, so now and then a sliver is missing: in 23 of the 200,000 simple pictures a point lies outside, by 5 pixels at most (sim). The network gets this square, not the full picture. For real photos the square has to be found first: by hand at the start, by a detector later. Say which one was used.
 
 ## 4. The places
 | Place | Share in `general` | What it is |
