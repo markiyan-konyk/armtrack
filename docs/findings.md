@@ -64,7 +64,7 @@ So on the rug: solve each picture alone. It costs almost nothing. Or put the arm
 
 **Random poses** touch something 6% of the time; `Arm.possible` throws those away.
 
-**Best views.** 1,800 views, 60 random poses for each camera place, 60 cm away, points 2 px off, `solve.blind`: typical error 1.1 to 1.3° between 20 and 45° to the side and 30 to 60° up, 1.6 to 1.7° fully from the side and low, where about 10% are clearly wrong. Geometry only, no network.
+**Best views.** 1,800 views, 60 random poses for each camera place, 60 cm away, points 2 px off, `solve.blind` as it was until 31 Dec: typical error 1.1 to 1.3° between 20 and 45° to the side and 30 to 60° up, 1.6 to 1.7° fully from the side and low, where about 10% are clearly wrong. Geometry only, no network.
 
 **Where the time goes.** Building a room takes under 1 second, the ray tracing nearly all the rest. So several cameras per room save nothing here. Three pictures on two CPU cores:
 

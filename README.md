@@ -4,7 +4,7 @@ Joint angles of a cheap robot arm from one webcam. No encoders, no markers, trai
 
 ![Simulated webcam pictures](docs/look.jpg)
 
-**Status:** the simulation, the renderers and the geometry work. The code for training works, the first real network is next, and nothing has been tested on real photos of the arm.
+**Status:** the simulation, the renderers and the geometry work. The first network reads the six joints with an average error of 1.9° on 921 simulated pictures it never saw (`solve.blind`, each error counted as 30° at most). Nothing has been tested on real photos of the arm yet.
 
 ## Start
 

@@ -139,7 +139,7 @@ Every training picture gets a new webcam version at the webcam's own pixel size 
 **The main score** is the average error of the six joints with `solve.blind`, each error counted as 30° at most. The plain average stands next to it.
 
 ## 10. The solver
-Levenberg–Marquardt over camera and joints, points weighted by how sure the network is, far-off points count less. `solve.blind` knows nothing but the picture and tries 8 random starts. `solve.angles` and `solve.everything` also use the angles the arm was asked for, as a gentle pull. **Always say which one a number comes from.** Results so far (sim) are in `findings.md`.
+Levenberg–Marquardt over camera and joints, points weighted by how sure the network is, far-off points count less. `solve.blind` knows nothing but the picture. It tries 16 random starts and keeps the pose that fits all points best and that the joints can reach (3° over the limit is allowed). Until 31 Dec 2026 it tried 8 and kept the smallest median distance: numbers from before that say so. `solve.angles` and `solve.everything` also use the angles the arm was asked for, as a gentle pull. **Always say which one a number comes from.** Results so far (sim) are in `findings.md`.
 
 ## 11. The test
 `truth.md` has the details. Fixed before any result is known:

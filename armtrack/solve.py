@@ -112,14 +112,17 @@ def everything(arm, seen, weight, asked, f, trust=15.0, rounds=60, start=None):
     return q, (turn, eye), float(np.median(left))
 
 
-def blind(arm, seen, weight, f, starts=8, seed=0):
-    """One picture, camera unknown, and nobody knows what the arm was asked to do. Tries several random poses and keeps the best."""
-    rng, best = np.random.default_rng(seed), (np.inf, None, None)
+def blind(arm, seen, weight, f, starts=16, seed=0):
+    """One picture, camera unknown, and nobody knows what the arm was asked to do. Tries several random poses and keeps
+    the one that fits all points best. Poses the joints can't reach only if there is nothing else."""
+    rng, best = np.random.default_rng(seed), (np.inf, None, None, np.inf)
     for _ in range(starts):
         try:
             q, camera, left = everything(arm, seen[None], weight[None], arm.random_pose(rng)[None], f, trust=90, rounds=40)
         except (cv2.error, np.linalg.LinAlgError):
             continue
-        if left < best[0]:
-            best = left, q[0], camera
-    return best[1], best[2], best[0]
+        r = _picture(arm, q[0], *camera, f, seen, weight)[0]
+        cost = r @ r + 1e3 * (np.maximum(arm.low - q[0], q[0] - arm.high).max() > np.radians(3))
+        if cost < best[0]:
+            best = cost, q[0], camera, left
+    return best[1:]

@@ -123,4 +123,36 @@ Judged twice, blind: the lowest score stays 1 (`pictures.md`). To the eye it is 
 - **Still too dark sometimes:** in one of the 12 (`01247`) the arm is nearly black on one side and got through. One of the 8 (`103123`) is burnt white. Look at `CLEAR` again before the next round.
 - **Found, left:** 938 of 25,797 cut-outs (3.6%) are one row of pixels too high or too low, because Blender rounds the border of the cut-out. The points are at most 1 pixel off there. The training stretches these pictures back to the right size. To be fixed in `realistic.py` before the next round, not now: then every picture can still be made again from its number.
 
-**Step 3.3, the first real training, `first_M`,** started by itself at 02:20: ResNet-18, half simple, half realistic pictures, 80,000 steps of 32.
+**Step 3.3, the first real training, `first_M`,** started by itself at 02:20: ResNet-18, half simple, half realistic pictures, 80,000 steps of 32. Finished at 08:15 without a stop: 5.9 hours, 122 pictures per second, card at most 65 °C, processor 67 °C.
+
+**Result, all simulated, `val`, 921 pictures, `solve.blind`** (`runs/first_M/score_val.json`):
+
+| | 10 minutes, simple only | `first_M` |
+|---|---|---|
+| points that can be seen, middle error | 6.9 px | **1.55 px** |
+| **main score** (each error at most 30°) | 11.4° | **1.93°** (95% range 1.82 to 2.05) |
+| plain average | 16.8° | 2.09° |
+| middle error of a joint | 7.8° | 1.17° |
+| pictures clearly wrong (over 15°) | 37% | 1.2% (11) |
+
+- Joint by joint: base 1.0°, shoulder 1.3°, elbow 1.8°, forearm 1.8°, wrist 2.4°, tool 3.3°. Gripper 4.9°. The hand is 2.4 mm off (middle).
+- 88% of the pictures are under 3° on average.
+- Camera in front (under 45° to the side): 1.70°, 2 of 463 wrong. From the side (over 70°): 2.48°, 8 of 218 wrong.
+- It knows when it doesn't know: without the 10% of pictures it doubts most, none of the other 828 is clearly wrong (1.66°).
+- The step was chosen on `val` too, but the last 10,000 steps hardly differ (1.54 to 1.55 px).
+
+**Too good? Looked for a bug, found none:**
+- no number of `val` in the training sets, none of the pictures used twice
+- always answering the middle pose: 24.0°. Points of another picture: 24.3°
+- arm covered by a grey patch, only the room left: 25.2° (231 pictures), and the network says itself that it is lost
+- not learned by heart: the nearest of the 218,794 training poses is 4.9° away (middle), and how near it is has nothing to do with the error (correlation 0.02)
+
+So it is real, **but it is simulation on simulation:** the same renderer drew the training and the test. Blind judges tell our pictures from photos every time. Expect worse on real photos, nobody knows how much.
+
+**The solver was a part of the problem.** In many of the worst pictures the points were nearly right (1.3 px in `800716`) and the angles 47° wrong. It kept the try with the smallest *median* distance, which doesn't care about half of the points, so a flipped hand could win. Now it keeps the one that fits all points best, inside the joint limits, out of 16 tries instead of 8. Found on `val`: 2.07° to 1.93°, 24 wrong pictures to 11. Checked on 2,400 pictures of `home`, which this network never saw and which weren't used to find the rule: 1.97° to 1.84°, 39 wrong to 11. Trying 16 times alone didn't help (34 wrong). Solving takes twice as long. The 11.7° of yesterday was with the old rule. With the true points it gives 0.10°, 5 of 921 wrong: in those the points that can be seen don't settle the pose.
+
+**What still goes wrong** (`runs/first_M/worst_val.jpg`): bundles of cables in front of the joints, the hand in deep shadow, views from the side where one servo hides the other.
+
+**Real photos:** none can be measured yet. Those from 30 Dec show the old arm, which has another box, so our 36 points aren't on it.
+
+**Next:** the same training on simple pictures only (`first_S`), then on realistic only (`first_R`).
