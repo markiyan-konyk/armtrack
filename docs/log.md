@@ -145,7 +145,7 @@ Judged twice, blind: the lowest score stays 1 (`pictures.md`). To the eye it is 
 - no number of `val` in the training sets, none of the pictures used twice
 - always answering the middle pose: 24.0°. Points of another picture: 24.3°
 - arm covered by a grey patch, only the room left: 25.2° (231 pictures), and the network says itself that it is lost
-- not learned by heart: the nearest of the 218,794 training poses is 4.9° away (middle), and how near it is has nothing to do with the error (correlation 0.02)
+- no answers copied from a twin in the training set (this doesn't show that nothing is learned by heart, see `first_S` below): the nearest of the 218,794 training poses is 4.9° away (middle), and how near it is has nothing to do with the error (correlation 0.02)
 
 So it is real, **but it is simulation on simulation:** the same renderer drew the training and the test. Blind judges tell our pictures from photos every time. Expect worse on real photos, nobody knows how much.
 
@@ -160,3 +160,38 @@ So it is real, **but it is simulation on simulation:** the same renderer drew th
 **The angle test,** Mark's idea: how good is each network from every direction? `spec.md` 11b. The same 40 poses from 104 directions, so the maps differ only by the direction. Checked: normal pictures come out the same as before the change (3 redrawn, same answers but for rounding), the arm fits at 60 cm from every direction, 8 test pictures looked at with their points. Drawn and scored by itself when `first_S` is done (`runs/after_S.sh`).
 
 **Mark's plan for the realistic pictures:** continue from the simple-only network and add realistic pictures 5,000 at a time, instead of training from zero. `train.py` has `--start` for that, not tried yet.
+
+**`first_S`, the same training on simple pictures only,** finished at 14:15 after 5.8 hours, card at most 69 °C. All simulated, `solve.blind`, each error at most 30° (`runs/<run>/score_<set>.json`):
+
+| Pictures | how many | `first_S` main | clearly wrong | `first_M` main | clearly wrong |
+|---|---|---|---|---|---|
+| `val`, new realistic ones | 921 | 3.24° | 2.6% | **1.93°** | 1.2% |
+| `home`, new, desks like Mark's | 2,400 | 3.33° | 2.3% | **1.84°** | 0.5% |
+| `simple_test`, new simple ones | 1,000 | 1.89° | 0.8% | 1.99° | 1.2% |
+| angle test | 4,160 | 4.03° | 3.9% | **2.11°** | 0.9% |
+| `realistic`, M trained on them, S didn't | 2,400 | 2.95° | 1.6% | 1.22° | 0.0% |
+| `simple`, both trained on them | 2,400 | 1.53° | 0.2% | 1.69° | 0.1% |
+
+- **The realistic pictures pay off:** 40% less error on `val` (1.31° less, 95% range 1.20 to 1.43), with only 18,794 of them. On simple pictures M loses almost nothing.
+- **Simple pictures alone go further than expected:** 3.2° on a kind of picture it never saw.
+- **M knows its realistic pictures partly by heart.** It makes 1.22° on those it trained on and 1.84° to 1.93° on new ones. S never saw any of them and finds the three sets about equally hard (2.95° to 3.33°), so it isn't that they are easier. M saw each realistic picture about 68 times, each simple one about 6 times. So more realistic pictures should help. How much, this doesn't say.
+
+**The angle test** (`pictures/dome/index.html`, step 3.3b): 104 directions, 40 poses each.
+- M is better than S from all 104 directions. The difference is 1.91°, 95% range over the 40 poses 1.65 to 2.21.
+- Without the 30 pictures that `val` would have thrown away (10 with something in front, 20 not readable), M:
+
+| Where the camera stands | pictures | `first_S` | `first_M` | M clearly wrong |
+|---|---|---|---|---|
+| under 45° to the side, 15 to 55° up | 1,390 | 3.36° | 1.60° | 1 |
+| 45 to 70° to the side | 1,197 | 4.13° | 2.11° | 1 |
+| over 70° to the side | 950 | 4.53° | 2.73° | 26 |
+| over 70° up | 280 | 5.57° | 2.84° | 2 |
+
+- The side is where it goes wrong: 26 of the 28 clearly wrong ones. Worst is exactly from the side and low. Left and right are about the same.
+- "Good eyes" (points 1.5 px off, no network) makes 1.2°, from the side at most 2.2°. So part of it is the view itself, the rest is the network.
+- Several of the worst pictures of all have a bottle or a box right in front of the camera, one is completely black. That's the test, not the direction.
+- For the real test: camera in front, up to 45° to the side, 15 to 55° up.
+
+**Fixed:** the picture without any visible point gave no number for "how far the points are off". It is left out there now. The page was looked at in light and dark.
+
+**Next: Mark decides.** Nothing trains until then.

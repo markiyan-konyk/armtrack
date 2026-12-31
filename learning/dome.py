@@ -45,8 +45,8 @@ def main(runs):
     for run in runs:
         score.score(run, "dome")
         d = np.load(Path(run) / "score_dome.npz")
-        px = [float(np.median(w[v])) for w, v in zip(d["wrong"], a["visible"])]
-        data["runs"].append(dict(name=NAMES.get(Path(run).name, Path(run).name), error=np.minimum(d["error"][:, :6], 180).round(1).tolist(), px=np.round(px, 1).tolist(),
+        px = [round(float(np.median(w[v])), 1) if v.any() else None for w, v in zip(d["wrong"], a["visible"])]
+        data["runs"].append(dict(name=NAMES.get(Path(run).name, Path(run).name), error=np.minimum(d["error"][:, :6], 180).round(1).tolist(), px=px,
                                  found=np.clip(d["found"], -99, 483).round().astype(int).reshape(len(px), -1).tolist()))
         m, bad = numbers(d["error"])
         print(f"{run}: main {m.mean():.2f}, clearly wrong {100 * bad.mean():.1f}% of {len(m)}")
