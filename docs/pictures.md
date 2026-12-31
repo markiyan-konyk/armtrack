@@ -82,6 +82,8 @@ A person must be able to see which part points where. If not, the network only g
 - Set brightness, grain and blur after the C270 for both.
 
 ## Wanted
+Done in the second round (`render/more.py`, 31 Dec 2026, not judged against real photos yet): workshop, kitchen, lab, living room with sofa and curtains, garage, garden; spools, plants, headphones; strip lights, hard lamps, desk lamps, sun through blinds, screens at night, mixed colours. Still open:
+
 **Places:** IKEA-like tables with rounded edges, wear, rings, scratches; bamboo, glass; mats with a stitched edge; headphones, papers, tools, printer spools, plants; a hand or arm at the edge of the picture; corners, sockets, curtains, doors, sofas; herringbone floors. Later: workshop, lab bench, kitchen, more outdoors.
 
 **Light:** hard sun through a window, strip lights, spots, the glow of a screen at night, colours mixed in one picture.
@@ -98,6 +100,7 @@ A person must be able to see which part points where. If not, the network only g
 - bright spots have no glow around them, servos are smoky but not see-through
 - beds, slippers and chairs are rough shapes, most things have one plain colour
 - no lens distortion: correct the real photos with a chessboard instead
+- stone and concrete: the clouds in them are sometimes so big that they look like smoke
 - only 8 outdoor surroundings, all from Blender. Free ones: polyhaven.com, into `rooms/`
 
 Worth a look: Infinigen Indoors (makes whole rooms in Blender, BSD licence), Poly Haven and ambientCG (free textures and things).
