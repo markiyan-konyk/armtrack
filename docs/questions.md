@@ -24,4 +24,4 @@
 - It must work from 90 degrees left to 90 degrees right, from table height to nearly above, 35 cm to 1 m away.
 - The gripper is reported apart from the six joints.
 - The laptop can work overnight. 80 GB are free: the project with its caches stays under 60 GB, and 15 GB of the disk always stay free.
-- The repo is private until the first result.
+- The repo is public since 30 Dec 2026 (Mark decided). So nothing personal in any file, picture or commit message: no email, address, dates when he is home or away, or photos of his home.
