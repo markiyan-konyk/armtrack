@@ -27,7 +27,7 @@ Agreed with Mark on 30 Dec. Only this, in this order. Everything else below is *
 ## 2. Pictures
 - [x] **2.1 Simple:** `python tools/make.py simple simple_test` in the background. Meanwhile write `learning/`. *Proof: `report.md`.*
 - [ ] **2.2 Better pictures: one round now, two more later** (the loop in `pictures.md`), **before** the 20,000: afterwards it is too late. Compare with the phone photos, or with the C270 if they are there. Light must stay different in every picture. *Proof: scores of every round in `log.md`, side by side in `private/rounds/`, `git tag round-3`, `round-4`...*
-- [ ] **2.3 Realistic:** `python tools/make.py val test realistic home_test home`, overnight. *Proof: `report.md` of each. Main light from all sides, nothing above 40% in one kind of room light.*
+- [x] **2.3 Realistic:** `python tools/make.py val test realistic home_test home`, overnight. *Proof: `report.md` of each. Main light from all sides, nothing above 40% in one kind of room light.*
 
 ## 3. Training, as in `training.md`
 - [x] **3.1 `learning/`** with family 1 (heatmaps on a ResNet), tested: it learns 100 pictures by heart. The other 11 families later.

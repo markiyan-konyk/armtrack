@@ -120,7 +120,7 @@ COVERED = 0.25
 `thrown.jsonl` lists them. Say in the article how many. Real photos are **never** thrown away for being hard: report all of them.
 
 ## 8. The answers
-For every picture: joint angles, camera place and turn, focal length, cut-out, the 36 points in pixels, which of them can be seen, and every choice about the room. A point counts as seen if nothing lies between it and the camera: no part of the arm, no cable, no thing. The points agree with Blender's own camera within 0.03 pixels (sim). Some realistic files are one pixel wider or taller than their cut-out (5 of 88 checked): they are resized for training, so points can be off by up to one pixel there.
+For every picture: joint angles, camera place and turn, focal length, cut-out, the 36 points in pixels, which of them can be seen, and every choice about the room. A point counts as seen if nothing lies between it and the camera: no part of the arm, no cable, no thing. The points agree with Blender's own camera within 0.03 pixels (sim). 938 of the 25,797 realistic files are one row higher or lower than their cut-out, because Blender rounds its border: they are resized for training, so points can be off by up to one pixel there.
 
 ## 9. Simple pictures
 `render/quick.py`. The same arm, poses, cameras, cut-outs and cables, drawn by MuJoCo. A point behind a wire or a plug doesn't count as seen, calculated from the wires' shapes: it agrees with the drawn picture for 99.7% of 3,813 points (sim).

@@ -105,3 +105,22 @@ Judged twice, blind: the lowest score stays 1 (`pictures.md`). To the eye it is 
 - **Not shown:** that an interrupted training ends with exactly the same weights as one without a break.
 
 **`val` is drawn:** 921 pictures, 79 of 1,000 thrown away (73 not readable, 6 covered), about 1 s each. Main light 30, 25, 20 and 25% from the four sides, no kind of light above 27%.
+
+## Day 2, 31 Dec 2026: the first network
+
+**Step 2.3 done: all realistic pictures are drawn,** at 02:20 instead of 05:30, because it went at about 0.6 s per picture. Counted by `report.py` (`pictures/<set>/report.md`):
+
+| Set | Kept | Thrown away: not readable | covered |
+|---|---|---|---|
+| `val` | 921 | 73 | 6 |
+| `test` | 928 | 64 | 8 |
+| `realistic` | 18,794 | 1,157 | 49 |
+| `home_test` | 466 | 33 | 1 |
+| `home` | 4,688 | 300 | 12 |
+
+- No doubles. No number of `val` or `test` in `realistic`. Main light in every set: 29 to 32% from behind the camera, 19 to 21% from the front, about 25% from each side. No kind of room light above 28%.
+- 12 random pictures of `realistic` and 8 of `home` looked at with the points on top: all points where they belong. `test` and `home_test` were only counted, not looked at.
+- **Still too dark sometimes:** in one of the 12 (`01247`) the arm is nearly black on one side and got through. One of the 8 (`103123`) is burnt white. Look at `CLEAR` again before the next round.
+- **Found, left:** 938 of 25,797 cut-outs (3.6%) are one row of pixels too high or too low, because Blender rounds the border of the cut-out. The points are at most 1 pixel off there. The training stretches these pictures back to the right size. To be fixed in `realistic.py` before the next round, not now: then every picture can still be made again from its number.
+
+**Step 3.3, the first real training, `first_M`,** started by itself at 02:20: ResNet-18, half simple, half realistic pictures, 80,000 steps of 32.
