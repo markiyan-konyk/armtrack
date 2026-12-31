@@ -2,6 +2,13 @@
 
 The question: which network, trained on which pictures, reads the joint angles best on real photos? Everybody gets a fair chance: every kind of network, on every kind of data, tuned on its own.
 
+## First, until 8 Jan 2027
+Decided with Mark on 30 Dec: one simple CNN before anything big.
+- Family 1 with a ResNet-18 at 384 pixels and the usual settings, **not tuned**. The same number of steps on **M**, then **S**, then **R**. One seed each.
+- So the first table can show big differences between the kinds of pictures, not small ones: say "one training each" next to it.
+- `val` to choose, `test` once at the end.
+- Everything below is the big comparison, for later. With the measured speed its steps 0 to 4 and 6 need about 340 hours of the card with networks as fast as a ResNet-18, up to twice that with bigger ones.
+
 ## The data (`tools/make.py`)
 | Set | Pictures | For |
 |---|---|---|
@@ -62,7 +69,7 @@ One code base: encoder + neck + head, so that all of them share data, changes, l
 | 6 | **`home`.** The overall winner again, with the `home` pictures added | 3 trainings |
 | 7 | **All together.** The best three as a team (average of their maps), to see what is left to gain. And the best one that runs at 10 pictures per second | 2 h |
 
-**How long?** With *v* training pictures per second, a full training of 4 million pictures takes 4,000,000 / *v* / 3600 hours. **If** *v* is 250 (a guess, measure it), that is 4.4 hours, and steps 0 to 4 take about 300 hours: 12 to 13 days without a break. So measure *v* first, then:
+**How long?** With *v* training pictures per second, a full training of 4 million pictures takes 4,000,000 / *v* / 3600 hours. Measured on 30 Dec: *v* is at most 215 for a ResNet-18 at 384, so 5.2 hours, and 92 for a ResNet-50, so 12 hours. Then:
 - shrink all budgets of steps 1 and 2 by the **same** factor until it fits the time Mark has. Never drop a family quietly
 - order: 0, 1, then 3 for the best so far. After that there is a usable network, and everything else makes it better
 - drawing and training don't run at the same time: they share the card

@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-GENERAL, HOME = "desk=6,floor=5,outside=1", "home_floor=4,home_desk=1"
+GENERAL, HOME = "desk=6,floor=5,outside=1", "home_floor=1,home_desk=1"
 SETS = dict(  # name: (program, how many, first number, places, share of cameras in the good zone)
     simple=("quick", 200000, 0, "", 0.6),
     simple_test=("quick", 1000, 900000, "", 0),

@@ -66,3 +66,9 @@ So: `simple` takes about 1 hour, all 27,500 realistic ones about 9.5 hours. Trai
 - **Simple, left:** servos are flat black, bright parts are plain white.
 - **Realistic:** edges of patterns have stairs like big pixels. Rugs are flat, without loops. Plugs hang in the air, cables are stiff. Few things around the arm. That is for step 2.2.
 - **Real photos are there:** 16 webcam photos (11 desk, 5 rug) in `private/photos`, but 640 x 480, not 1280 x 720. Against them ours are too sharp, and the real rug has thick loops that throw little shadows.
+
+**The grilling.** Mark's answers are in `questions.md`, the short plan until 8 Jan at the top of `plan.md`. The twelve networks and the tuning are for later: about 340 hours were too much.
+
+**Heat.** In performance mode, drawing simple pictures kept the processor at 97 to 101 °C. In power-saver mode it is 74 °C, the graphics card 57 °C, and it draws just as fast: 55 per second. So everything runs in power-saver mode now. The speeds of realistic pictures and training above were measured in performance mode.
+
+**19 webcam photos of the old arm** (another model, same plastic and servos, by hand, 640 x 480). They show: servos aren't black but see-through dark with purple labels, the grey is lighter and a bit blue, strong grain. The blur comes from the hand: Mark's camera will stand still.

@@ -126,14 +126,14 @@ For every picture: joint angles, camera place and turn, focal length, cut-out, t
 - files of 384 × 384, clean. The webcam filters come on top in training, scaled to that size
 
 ## 9b. The networks
-Twelve families, three kinds of data, all tuned with the same time: `training.md`. Nothing is trained yet. Write the real values here when it is.
+Twelve families, three kinds of data, all tuned with the same time: `training.md`. That is for later. First one of them, not tuned: heatmaps on a ResNet-18. Nothing is trained yet. Write the real values here when it is.
 
 ## 10. The solver
 Levenberg–Marquardt over camera and joints, points weighted by how sure the network is, far-off points count less. `solve.blind` knows nothing but the picture and tries 8 random starts. `solve.angles` and `solve.everything` also use the angles the arm was asked for, as a gentle pull. **Always say which one a number comes from.** Results so far (sim) are in `findings.md`.
 
 ## 11. The test
 `truth.md` has the details. Fixed before any result is known:
-- ten poses, chosen before measuring, five photos each, on the rug
+- ten poses, chosen before measuring, five photos each. On the desk, camera and arm standing still. If there is time, again on the rug, as a table of its own
 - angles measured by hand from phone photos, twice, before looking at the network's answer
 - **main number:** average error over the six joints, one picture at a time, `solve.blind`
 - also: each joint, the median, the worst, how often it fails (more than 15° off), both rounds of the ruler
@@ -143,7 +143,7 @@ Levenberg–Marquardt over camera and joints, points weighted by how sure the ne
 ## 12. Assumptions, and what happens if they are wrong
 | | Assumption | If wrong | How to find out |
 |---|---|---|---|
-| 1 | the printed arm is exactly the CAD | every angle is off, always the same way | measure three lengths with a caliper |
+| 1 | the printed arm is exactly the CAD (Mark: printed from it, all nine servos, no sticker pads) | every angle is off, always the same way | measure three lengths with a caliper |
 | 2 | joints turn around their exact axis, no play | up to 1 or 2° | wiggle each joint, look at the photos |
 | 3 | the parts don't bend | small, it's a light arm | `left` of the solver grows with reach |
 | 4 | the lens has 55° and no distortion | all points shift a little | chessboard |
