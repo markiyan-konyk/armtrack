@@ -139,7 +139,7 @@ def lookalike(rng, h, w):
 def diamonds(rng, h, w):
     """After Mark's rug: chains of diamonds cut into triangles and squares, with stairs running along them. For `home` only."""
     grey, cream = np.float32([0.18, 0.183, 0.185]) * rng.uniform(0.75, 1.3), np.float32([1, 0.92, 0.78]) * rng.uniform(0.68, 0.85)
-    side, thick, a, lean = rng.uniform(190, 260), rng.uniform(12, 18), rng.uniform(0, 2 * np.pi), rng.uniform(1.35, 1.8)
+    side, thick, a, lean = rng.uniform(260, 340), rng.uniform(10, 14), rng.uniform(0, 2 * np.pi), rng.uniform(1.35, 1.8)
     ex, ey = (np.array([np.cos(t), np.sin(t)]) * side / MM for t in (a, a + lean))
     line, middle, many = np.zeros((h, w), np.uint8), rng.uniform(0.3, 0.7, 2) * [w, h], int(np.hypot(h, w) * MM / side) + 2
 

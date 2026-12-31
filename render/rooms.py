@@ -74,7 +74,7 @@ def printed(rng, rough=0.5):
 def black_brown(rng):
     """Black-brown foil with a fine grain, as on Mark's table."""
     tone = rng.uniform(0.7, 1.6)
-    return b.grain(b.material(rough=rng.uniform(0.28, 0.45)), np.array([0.009, 0.007, 0.006]) * tone, np.array([0.024, 0.017, 0.012]) * tone,
+    return b.grain(b.material(rough=rng.uniform(0.28, 0.45)), np.array([0.009, 0.007, 0.006]) * tone, np.array([0.017, 0.0132, 0.0105]) * tone,
                    (rng.uniform(1, 3), rng.uniform(40, 90), 1), turn=rng.uniform(-0.05, 0.05))
 
 
@@ -311,7 +311,8 @@ def clutter(rng, top, count, near=0.17, far=0.6, on=lambda x, y: True):
         elif name == "mouse":
             mouse(rng, x, y, top, turn)
         elif name == "wire":
-            loose_wire(rng, x, y, top)
+            for _ in range(rng.choice([1, 1, 2, 5])):
+                loose_wire(rng, x + rng.normal(0, 0.01), y + rng.normal(0, 0.01), top)
         elif name == "pens":
             pen_holder(rng, x, y, top)
         elif name == "lamp":
@@ -326,7 +327,7 @@ def clutter(rng, top, count, near=0.17, far=0.6, on=lambda x, y: True):
 def furniture(rng, floor, count, looks=None):
     """Drawers, a bed, a chair, slippers: always behind the arm, 45 cm away or more."""
     names, looks = [], looks or {}
-    for name in rng.choice(["drawers", "bed", "chair", "slipper", "leg", "wire"], count, p=[0.2, 0.15, 0.25, 0.12, 0.18, 0.1]):
+    for name in rng.choice(["drawers", "bed", "chair", "slipper", "leg", "wire"], count, p=[0.28, 0.2, 0.08, 0.14, 0.15, 0.15]):
         a, r = rng.uniform(np.pi / 2, 3 * np.pi / 2), rng.uniform(0.45, 1.5)
         x, y = r * np.cos(a), r * np.sin(a)
         if name == "drawers":
@@ -517,7 +518,7 @@ def desk(rng):
     x, y = rng.uniform(-0.05, 0.2), rng.choice([-1, 1]) * rng.uniform(0.32, 0.5)
     if rng.random() < 0.35 and on(x, y, 0.1):
         keyboard(rng, (x, y, 0), rng.normal(0, 0.3), -drop)
-    s["things"] = clutter(rng, -drop, rng.integers(0, 11), on=on)
+    s["things"] = clutter(rng, -drop, rng.integers(0, 20), on=on)
     crumbs(rng, -drop, rng.integers(0, 40), on=on)
     return s
 
@@ -530,7 +531,7 @@ def on_the_floor(rng):
     s = dict(place="floor", floor=kind, rug=flat_thing(rng, rng.uniform(0.8, 2.2, 2), drop, True) if rug else None)
     s.update(walls_and_light(rng, -drop))
     s["furniture"] = furniture(rng, -drop, rng.integers(0, 5))
-    s["things"] = clutter(rng, -drop, rng.integers(0, 7), far=0.9)
+    s["things"] = clutter(rng, -drop, rng.integers(0, 12), far=0.9)
     return s
 
 
@@ -570,7 +571,7 @@ def home_desk(rng):
         x, y = -rng.uniform(0.14, 0.35), rng.choice([-1, 1]) * rng.uniform(0.16, 0.45)
         if rng.random() < 0.6 and on(x, y):
             thing(rng, x, y, 0)
-    s["things"] = clutter(rng, 0, rng.integers(1, 9), on=on)
+    s["things"] = clutter(rng, 0, rng.integers(1, 16), on=on)
     crumbs(rng, 0, rng.integers(20, 90), on=on)
     return s
 

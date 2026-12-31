@@ -62,17 +62,52 @@ def bolts():
                 bolt.matrix_world, bolt.name = b.pose(tilt, data.geom_xpos[g] + turn @ cables.in_mesh(model, "servo", (x, 0, -0.0032))), "bolt"
 
 
+def labels(rng):
+    """The stickers on the servos: purple on Mark's old ones, with a dark bar. Other colours too, and a third has none."""
+    if rng.random() < 0.33:
+        return None
+    purple = rng.random() < 0.6
+    page = np.broadcast_to(b.colour(rng, (0.12, 0.5), (0.55, 0.9), (0.8, 0.93)) if purple else b.colour(rng, (0.05, 0.8), (0, 0.8)), (48, 96, 3)).astype(np.float32).copy()
+    ink = rng.uniform(0.5, 0.9) if page.mean() < 0.4 else 0.03
+    cv2.rectangle(page, (12, 17), (84, 32), [float(rng.choice([0.008, 0.008, 0.6]))] * 3, -1)
+    for y in (6, 11, 38, 43):  # print too small to read
+        at = int(rng.integers(6, 20))
+        while at < 84:
+            cv2.line(page, (at, y), (at + int(rng.integers(2, 9)), y), [ink] * 3, 2)
+            at += int(rng.integers(6, 16))
+    paper, both = b.picture(page, rough=rng.uniform(0.15, 0.5), true_colours=True), rng.random() < 0.6
+    where, swap, back = b.nodes(paper, "TexCoord", "SeparateXYZ", "CombineXYZ")
+    b.link(paper, where, "Generated", swap, 0)
+    b.link(paper, swap, "X", back, "X")
+    b.link(paper, swap, "Z", back, "Y")
+    b.link(paper, back, "Vector", b.pixels_of(paper), "Vector")
+    wide, high, z = rng.uniform(0.017, 0.0218), rng.uniform(0.007, 0.013), rng.uniform(-0.0118, -0.0098)
+    for g in arm.solid:
+        if model.mesh(model.geom_dataid[g]).name != "servo":
+            continue
+        turn = data.geom_xmat[g].reshape(3, 3)
+        tilt = turn @ np.stack([cables.in_mesh(model, "servo", e) - cables.in_mesh(model, "servo", (0, 0, 0)) for e in np.eye(3)], 1)
+        for side in (-1, 1) if both else (rng.choice([-1, 1]),):
+            label, crooked = b.box((wide, 0.0003, high), (0, 0, 0), paper), rng.normal(0, 0.03)
+            c, s = np.cos(crooked), np.sin(crooked)
+            label.matrix_world = b.pose(tilt @ np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]]), data.geom_xpos[g] + turn @ cables.in_mesh(model, "servo", (-0.0055, side * 0.0061, z)))
+            label.name = "bolt"
+    return "purple" if purple else "other"
+
+
 def draw_arm(rng):
-    grey, tint = np.exp(rng.uniform(np.log(0.1), np.log(0.5))), rng.normal(1, 0.025, 3)
-    plastic = b.bumpy(b.material(grey * tint, rng.uniform(0.55, 0.9), shine=0.35), 1, 0.45, 0.0002, (3, 3, 3300))  # layer lines
-    looks = dict(printed=plastic, servo=b.material([rng.uniform(0.006, 0.02)] * 3, rng.uniform(0.25, 0.55)), horn=b.material([rng.uniform(0.6, 0.85)] * 3, 0.4),
+    grey, tint = np.exp(rng.uniform(np.log(0.15), np.log(0.6))), rng.normal(1, 0.025, 3) * [1, 1, rng.uniform(1, 1.12)]
+    body = np.array([(0.012, 0.012, 0.013), (0.045, 0.030, 0.014), (0.040, 0.034, 0.022), (0.018, 0.024, 0.022)][rng.integers(0, 4)]) * rng.uniform(0.5, 1.5)  # black, or smoky brown and green
+    smoky = b.grain(b.material(rough=rng.uniform(0.1, 0.45)), body * 0.5, body * 1.4, (1, 1, 1), 3, rng.uniform(90, 220))  # hints of what is inside
+    plastic = b.bumpy(b.material(grey * tint, rng.uniform(0.55, 0.9), shine=0.35), 1, 0.6, 0.0003, (3, 3, 3300))  # layer lines
+    looks = dict(printed=plastic, servo=smoky, horn=b.material([rng.uniform(0.6, 0.85)] * 3, 0.4),
                  pca=b.material((0.01, 0.04, 0.22), 0.35), nano=b.material((0.01, 0.06, 0.2), 0.35), breadboard=b.material([0.75] * 3, 0.5), plug=b.material([0.012] * 3, 0.5))
     for g in arm.solid:
         name = model.geom(g).name
         where = b.pose(data.geom_xmat[g].reshape(3, 3), data.geom_xpos[g])
         b.solid(name, *meshes[model.geom_dataid[g]], looks[model.mat(model.geom_matid[g]).name], where, smooth=True)
     bolts()
-    return dict(grey=float(grey))
+    return dict(grey=float(grey), labels=labels(rng))
 
 
 def in_the_way(eye, at, shown):

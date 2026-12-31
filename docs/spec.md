@@ -77,16 +77,16 @@ Checked with 20,000 cameras (sim): 0 behind the shoulder, whole arm in the pictu
 
 Lamps stand in any direction around the arm, 8° to 85° high, evenly over the sphere, 0.45 to 1.7 m away, 2 to 50 cm big (hard to soft shadows). 40% are warm (2700 to 3500 K), the others 3500 to 6800 K, 8% coloured. Windows: left 30%, right 30%, behind the arm 20%, behind the camera 20%. How bright the shadows are changes 30 times. Every picture's `main` light is written down with its direction. Checked with 250 rooms (sim): main light from the front 30%, left 21%, back 26%, right 23%; half of them between 23° and 53° high.
 
-**Things:** 0 to 10 on a desk, 0 to 6 on a floor: mug, books, box, bottle, phone, cube, tape, tool, mouse, wire, paper, pen, pen holder, lamp. Furniture on the floor: drawers, bed, office chair, slippers, legs, 0 to 4. Screens on 55% of desks, a laptop on 25%, a keyboard on 35%. Never on the arm.
+**Things:** up to 19 tried on a desk, 11 on a floor, 15 on Mark's desk. Those that would touch the arm or don't fit on the table are left out: mug, books, box, bottle, phone, cube, tape, tool, mouse, wire, paper, pen, pen holder, lamp. Furniture on the floor: drawers, bed, office chair, slippers, legs, 0 to 4. Screens on 55% of desks, a laptop on 25%, a keyboard on 35%. Never on the arm.
 
-**The arm's look:** grey between 10% and 50% brightness, faint layer lines, black servos, silver bolts, white horns.
+**The arm's look:** grey between 15% and 60% brightness, sometimes a little blue, faint layer lines, silver bolts, white horns. Servos black or smoky brown or green, a little uneven. Labels on the servos in 67%: 60% of those purple with a dark bar, as on the servos of Mark's old arm. Simple pictures: grey 10% to 50%, black servos, no labels.
 
-**Cables:** nine servo cables of three wires (brown, red, orange), two extensions, USB and power. `mess` from 0 (tied) to 1 (jungle), middle about 0.4.
+**Cables:** nine servo cables of three wires (brown, red, orange), two extensions, USB and power, which run on until they leave the picture. `mess` from 0 (tied) to 1 (jungle), middle about 0.4.
 
 All shares and ranges in this section are **chosen**. What really came out is counted by `tools/report.py`: publish those counts, not this list.
 
 ## 5. Drawing
-Blender Cycles (ray tracing), 8 samples, denoised, 5 bounces, only the cut-out, at the webcam's own pixel size. Picture number *i* uses the seed (2026, *i*), so it can be drawn again. The sets and their numbers are in `tools/make.py`: `val`, `test` and the training sets never share a number. `clean/` keeps every picture without the webcam. In training, `webcam.py` makes a new version of it each time. These versions don't know how dark the room was, so they miss the extra grain of dark rooms. `about.jsonl` keeps the versions, the settings and the commit.
+Blender Cycles (ray tracing), 8 samples, denoised (Open Image Denoise, on the graphics card), 5 bounces, only the cut-out, at the webcam's own pixel size. Picture number *i* uses the seed (2026, *i*), so it can be drawn again. The sets and their numbers are in `tools/make.py`: `val`, `test` and the training sets never share a number. `clean/` keeps every picture without the webcam. In training, `webcam.py` makes a new version of it each time. These versions don't know how dark the room was, so they miss the extra grain of dark rooms. `about.jsonl` keeps the versions, the settings and the commit.
 
 ## 6. The filters: what the webcam does to the picture
 In this order (`render/webcam.py`):
@@ -95,13 +95,17 @@ In this order (`render/webcam.py`):
 |---|---|---|---|
 | 1 | Brightness set by itself: average to 17%, times | normal, factor about 0.78 to 1.28 | chosen |
 | 2 | White balance: red up, blue down / green | normal ±6% / ±2% | chosen |
+| 2b | It corrects the colour of the light by itself: this share of the way to grey | 30% to 95% | chosen: Mark's photos are nearly neutral under a warm lamp |
 | 3 | Soft lens: Gaussian blur | 0.45 to 1.0 px | chosen |
 | 4 | Motion blur, in 12% of the pictures | 1.2 to 3 px, any direction | chosen |
 | 5 | Grain, stronger in bright spots and in dark rooms | 0.2% to 1.1%, times 0.6 to 2 by how dark the room is | chosen |
 | 6 | Bright parts wash out | above 80% | chosen |
 | 7 | Tone curve (gamma) | 1.9 to 2.5 | chosen |
-| 8 | Sharpening | 0 to 1.2 | chosen |
-| 9 | JPEG | quality 55 to 92 | chosen |
+| 8 | Contrast, around 45% | 1.0 to 1.5 | chosen after 35 webcam photos of Mark: contrast, burnt whites and blacks now look alike |
+| 9 | Colours paler or stronger | 0.5 to 1.05 | chosen after the same photos, some of them are paler still |
+| 9b | Blotches of colour, most in the dark | 0.15% to 1.2%, times 0.6 to 2 by how dark the room is, 1.2 to 3 px wide | chosen |
+| 10 | Sharpening | 0 to 1.8 | chosen |
+| 11 | JPEG | quality 55 to 92 | chosen |
 
 **None of these is measured on the C270 yet.** `tools/shoot.py` measures the grain. The others: step 2.2 in `plan.md`.
 

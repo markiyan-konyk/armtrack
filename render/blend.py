@@ -27,6 +27,7 @@ def start(samples=32):
             for d in cards.devices:
                 d.use = d.type == kind
             scene.cycles.device = "GPU"
+            scene.cycles.denoising_use_gpu = True
             break
     return scene
 
@@ -256,19 +257,27 @@ def woven(pixels, size, thread=0.0045, mottled=0.7, deep=0.003, stretch=1.0, tur
     link(m, show, "Color", lift, "Color1")
     link(m, less, "Color", lift, "Color2")
     hollow.inputs["From Min"].default_value, hollow.inputs["From Max"].default_value = 0.35, 0.8
-    hollow.inputs["To Min"].default_value, hollow.inputs["To Max"].default_value = 1, 0.4
+    hollow.inputs["To Min"].default_value, hollow.inputs["To Max"].default_value = 1, 0.3
     link(m, loops, "Distance", hollow, "Value")
     link(m, lift, "Color", dark, "Color1")
     link(m, hollow, "Result", dark, "Color2")
     link(m, dark, "Color", b, "Base Color")
-    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.5, deep
-    link(m, hollow, "Result", bump, "Height")
+    round_, = nodes(m, "MapRange")  # every loop is a little hill
+    round_.interpolation_type = "SMOOTHSTEP"
+    round_.inputs["From Min"].default_value, round_.inputs["From Max"].default_value = 0, 0.8
+    round_.inputs["To Min"].default_value, round_.inputs["To Max"].default_value = 1, 0
+    link(m, loops, "Distance", round_, "Value")
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.9, deep * 1.5
+    link(m, round_, "Result", bump, "Height")
     link(m, bump, "Normal", b, "Normal")
     return m
 
 
 def flat_print(pixels, size, rough):
-    """The same without thread: foil, paper, tiles, a printed mat."""
+    """The same without thread: foil, paper, tiles, a printed mat. Edges are drawn finer first, so that no pixels of the pattern show."""
+    pixels = pixels.astype(np.float32)
+    for _ in range(2 if max(pixels.shape) < 700 else 1):
+        pixels = cv2.medianBlur(cv2.resize(pixels, None, fx=2, fy=2, interpolation=cv2.INTER_LINEAR), 5)
     m = picture(pixels, rough=rough, true_colours=True)
     _lay_flat(m, nodes(m, "TexCoord")[0], "Object", size)
     return m
@@ -374,8 +383,8 @@ def lamp(kind, at, toward, power, size, colour):
     return put("lamp", light, pose(np.stack([side, np.cross(back, side), back], 1), at))
 
 
-def colour(rng, bright=(0.03, 0.9), strong=(0, 1)):
-    hsv = np.float32([[[360 * rng.random(), rng.uniform(*strong), rng.uniform(*bright)]]])
+def colour(rng, bright=(0.03, 0.9), strong=(0, 1), hue=(0, 1)):
+    hsv = np.float32([[[360 * rng.uniform(*hue), rng.uniform(*strong), rng.uniform(*bright)]]])
     return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)[0, 0]
 
 

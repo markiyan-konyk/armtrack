@@ -96,8 +96,16 @@ def draw(arm, rng):
     """In Blender."""
     import blend as b
     wires, plugs, chosen = paths(arm, rng)
-    looks = {}
+    looks, pale, yellow = {}, rng.uniform(0.05, 0.35), rng.uniform(1, 1.7)
     for path, radius, shade in wires:
+        if radius > 0.001:  # USB and power run on until they leave the picture
+            way = path[-1] - path[-2]
+            for _ in range(8):
+                way = way / np.linalg.norm(way) * 0.12 + np.array([*rng.normal(0, 0.05, 2), 0])
+                path = np.concatenate([path, [path[-1] + way]])
+        else:
+            shade = np.array(shade) * [1, yellow, 1]
+            shade = tuple(shade * (1 - pale) + shade.mean() * pale)
         looks.setdefault((radius, shade), []).append(path)
     for (radius, shade), same in looks.items():
         b.tube(same, radius, b.material(shade, rng.uniform(0.3, 0.6)))

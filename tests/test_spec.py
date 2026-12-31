@@ -29,7 +29,7 @@ def test_drawing():
 
 def test_webcam():
     for text, code in (("0.45 to 1.0 px", "uniform(0.45, 1.0)"), ("1.2 to 3 px", "uniform(1.2, 3)"), ("0.2% to 1.1%", "np.log(0.002), np.log(0.011)"),
-                       ("1.9 to 2.5", "uniform(1.9, 2.5)"), ("0 to 1.2", "uniform(0, 1.2)"), ("55 to 92", "integers(55, 93)"), ("12% of the pictures", "rng.random() < 0.12")):
+                       ("1.9 to 2.5", "uniform(1.9, 2.5)"), ("0 to 1.8", "uniform(0, 1.8)"), ("30% to 95%", "uniform(0.3, 0.95)"), ("0.15% to 1.2%", "np.log(0.0015), np.log(0.012)"), ("55 to 92", "integers(55, 93)"), ("1.0 to 1.5", "uniform(1.0, 1.5)"), ("0.5 to 1.05", "uniform(0.5, 1.05)"), ("12% of the pictures", "rng.random() < 0.12")):
         assert text in SPEC and code in WEBCAM
 
 
