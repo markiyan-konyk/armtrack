@@ -20,10 +20,11 @@ def in_mesh(model, mesh, point):
     return (np.asarray(point, float) - model.mesh_pos[k]) @ turned.reshape(3, 3)
 
 
-def paths(arm, rng):
+def paths(arm, rng, mess=None):
     """Where every wire runs. Returns wires (path, radius, colour), plugs (middle, axes, colour) and how messy it is."""
     data, model = arm.data, arm.model
-    mess = float(rng.beta(1.6, 2.2))  # 0: neatly tied, 1: a jungle
+    drawn = float(rng.beta(1.6, 2.2))  # 0: neatly tied, 1: a jungle
+    mess = drawn if mess is None else mess
     side = rng.choice([-1, 1]) * rng.uniform(0, 0.012)
     wires = {"brown": [], "red": [], "orange": []}
     black, white = (0.02, 0.02, 0.022), (0.75, 0.74, 0.7)
@@ -92,10 +93,10 @@ def paths(arm, rng):
     return wires, plugs, dict(mess=mess, side=float(side))
 
 
-def draw(arm, rng):
+def draw(arm, rng, mess=None):
     """In Blender."""
     import blend as b
-    wires, plugs, chosen = paths(arm, rng)
+    wires, plugs, chosen = paths(arm, rng, mess)
     looks, pale, yellow = {}, rng.uniform(0.05, 0.35), rng.uniform(1, 1.7)
     for path, radius, shade in wires:
         if radius > 0.001:  # USB and power run on until they leave the picture

@@ -22,6 +22,7 @@ SETS = dict(  # name: (program, how many, first number, places, share of cameras
     realistic=("realistic", 20000, 0, GENERAL, 0.6),
     home_test=("realistic", 500, 950000, HOME, 0),
     home=("realistic", 5000, 100000, HOME, 0.6),
+    dome=("realistic", 4160, 2000000, "dome=1", 0),     # the angle test, render/dome.py: 104 directions, 40 poses
 )
 BLENDER = "uv run --no-project --python 3.13 --with bpy --with mujoco --with opencv-python-headless --with numpy render/realistic.py".split()
 CHUNK, FREE = 200, 15  # pictures for one start of Blender, and gigabytes that stay free

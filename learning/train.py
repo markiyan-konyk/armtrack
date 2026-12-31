@@ -65,7 +65,7 @@ def train(s, out):
     out.mkdir(parents=True, exist_ok=True)
     PAUSE.unlink(missing_ok=True)
     if (out / "settings.json").exists():
-        old = json.loads((out / "settings.json").read_text())
+        old = {"start": "", **json.loads((out / "settings.json").read_text())}  # runs from before `start` existed
         different = {k: (old.get(k), v) for k, v in s.items() if old.get(k) != v and k not in ("workers", "commit", "started", "torch")}
         if different:
             sys.exit(f"{out} exists with other settings {different}. Take another name")
@@ -90,6 +90,8 @@ def train(s, out):
     batches = Batches(sets, list(s["sets"].values()), s["batch"], s["seed"])
     net = Net(s["encoder"], s["layers"], s["wide"]).cuda().to(memory_format=torch.channels_last)
     average = Net(s["encoder"], s["layers"], s["wide"], pretrained=False).cuda().to(memory_format=torch.channels_last).requires_grad_(False)
+    if s["start"]:  # a finished run: its averaged weights, but a new learning rate cycle
+        net.load_state_dict(torch.load(ROOT / s["start"] / "best.pt", map_location="cuda", weights_only=False)["average"])
     average.load_state_dict(net.state_dict())
     thin = [p for p in net.parameters() if p.ndim < 2]
     opt = torch.optim.AdamW([dict(params=[p for p in net.parameters() if p.ndim > 1]), dict(params=thin, weight_decay=0)], s["lr"], weight_decay=s["decay"], fused=True)
@@ -198,6 +200,7 @@ if __name__ == "__main__":
         p.add_argument(f"--{name}", type=int, default=value)
     for name, value in dict(lr=1e-3, decay=0.02, warm=0.05, average=0.9995, spot=1.5, hidden=0.3, strong=1.0, clip=5.0).items():
         p.add_argument(f"--{name}", type=float, default=value)
+    p.add_argument("--start", default="", help="begin with the weights of a finished run, for example runs/first_S")
     p.add_argument("--compile", type=int, default=0)
     s = vars(p.parse_args())
     name = s.pop("name")

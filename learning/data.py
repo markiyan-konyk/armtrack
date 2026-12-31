@@ -18,7 +18,7 @@ sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "render"), str(ROOT / "tools")
 from learning import webcam_gpu
 from make import SETS
 
-HELD_OUT = {k: SETS[k] for k in ("val", "test", "simple_test", "home_test")}
+HELD_OUT = {k: SETS[k] for k in ("val", "test", "simple_test", "home_test", "dome")}
 GROUPS = 4  # of a batch
 LIGHT = 4 * (torch.arange(256) / 255) ** 2.2  # a clean file, as linear light
 KEYS = ("file", "clean", "number", "simple", "points", "visible", "crop", "focal", "joints", "eye", "turn")

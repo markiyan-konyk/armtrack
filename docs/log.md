@@ -156,3 +156,7 @@ So it is real, **but it is simulation on simulation:** the same renderer drew th
 **Real photos:** none can be measured yet. Those from 30 Dec show the old arm, which has another box, so our 36 points aren't on it.
 
 **Next:** the same training on simple pictures only (`first_S`). Mark decided on 31 Dec: `first_R` doesn't start by itself. First we look at S and M together, and at whether more realistic pictures or a better network would pay off.
+
+**The angle test,** Mark's idea: how good is each network from every direction? `spec.md` 11b. The same 40 poses from 104 directions, so the maps differ only by the direction. Checked: normal pictures come out the same as before the change (3 redrawn, same answers but for rounding), the arm fits at 60 cm from every direction, 8 test pictures looked at with their points. Drawn and scored by itself when `first_S` is done (`runs/after_S.sh`).
+
+**Mark's plan for the realistic pictures:** continue from the simple-only network and add realistic pictures 5,000 at a time, instead of training from zero. `train.py` has `--start` for that, not tried yet.

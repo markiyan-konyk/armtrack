@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Angle test</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--card:#fff;--ink:#191919;--soft:#666;--line:#e7e7e7;--one:#257de0;--two:#f47230;--mid:#efefef}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--line:#303030;--one:#338ced;--two:#e76624;--mid:#383838}}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 60px;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1240px;margin:auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 4px}p{margin:0 0 12px;max-width:75ch;color:var(--soft)}
+.pick{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0}.pick label{color:var(--soft)}select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+#domes{grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))}.card h3{font-size:15px;margin:0}.big{font-size:26px;font-weight:600}.card small{color:var(--soft)}canvas{display:block;width:100%;touch-action:pan-y}.dome{aspect-ratio:1/.72;max-width:560px;margin:auto;cursor:grab}
+.bar{height:10px;border-radius:3px;margin-top:6px}.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:13px}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13px;display:none;box-shadow:0 4px 14px #0003;z-index:9;max-width:260px}#tip b{font-size:15px}
+#shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}#shots figure{margin:0}#shots canvas{aspect-ratio:1;border-radius:6px;background:var(--line)}figcaption{font-size:13px;color:var(--soft)}
+.key{display:inline-block;width:16px;height:3px;border-radius:2px;margin:0 6px 4px 0}span+.key{margin-left:0}.lab{margin-right:16px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:3px 12px 3px 0;text-align:right;border-bottom:1px solid var(--line)}details{margin-top:24px}.scroll{overflow-x:auto}
+</style><main>
+<h1>How good is each network from every angle?</h1>
+<p id="about"></p>
+<div class="pick"><label>Show <select id="what"><option value="main">average error in degrees</option><option value="bad">clearly wrong pictures (over 15° off)</option><option value="px">how far the visible points are off</option></select></label>
+<label>Joint <select id="joint"><option value="-1">all six</option><option value="0">base</option><option value="1">shoulder</option><option value="2">elbow</option><option value="3">forearm</option><option value="4">wrist</option><option value="5">tool</option></select></label>
+<button id="front">Turn back to the front</button></div>
+<div class="row" id="domes"></div>
+<p style="margin-top:10px">Drag a dome to turn it, all turn together. The arm stands in the middle and points to "front". Every tile is a place where the camera stood. Click a tile to see its pictures.</p>
+<div class="row" id="lines"></div>
+<h2 id="where">Pictures</h2><p><span class="dot" style="background:#3cdc3c"></span>right &nbsp; <span class="dot" style="background:#f03030"></span>found by the network, joined by a line. Visible points only. Worst first.
+ <select id="who"></select></p><div id="shots"></div>
+<details><summary>All numbers as a table</summary><div class="scroll"><table id="table"></table></div></details></main><div id="tip"></div>
+<script src="data.js"></script><script>
+const $=s=>document.querySelector(s),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),dark=matchMedia("(prefers-color-scheme:dark)"),R=Math.PI/180
+const RAMP=["#cce3fd","#b6d5f8","#9dc8f7","#84b9f3","#6aabf1","#519ced","#338ced","#257de0","#2370cd","#1b64be","#1757ac","#0f4a96","#0e3d7e"]
+const hex=h=>{if(h.length==4)h="#"+[...h.slice(1)].map(c=>c+c).join("");return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+const mix=(a,b,t)=>"rgb("+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t))+")"
+const ramp=t=>{t=Math.max(0,Math.min(1,t));const r=dark.matches?[...RAMP].reverse():RAMP,x=t*(r.length-1),i=Math.min(r.length-2,Math.floor(x));return mix(r[i],r[i+1],x-i)}
+const both=t=>mix(css("--mid"),t<0?(dark.matches?"#519ced":"#1b64be"):(dark.matches?"#eb6263":"#dc3c3d"),Math.min(1,Math.abs(t)))
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,T=D.tiles.length,S=D.runs[0],M=D.runs[1],in_tile=Array.from({length:T},()=>[]);D.tile.forEach((t,i)=>in_tile[t].push(i))
+let what="main",joint=-1,yaw=28,pitch=24,picked=null,drag=null,over=null
+function one(e,i){const x=e.error[i];return what=="px"?e.px[i]:what=="bad"?(joint<0?mean(x)>15:x[joint]>15)?100:0:joint<0?mean(x.map(v=>Math.min(v,30))):Math.min(x[joint],30)}
+const unit=()=>what=="px"?" px":what=="bad"?"%":"°",say=v=>v.toFixed(what=="bad"?0:1)+unit()
+const eyes={error:D.eyes,px:D.eyes.map(()=>1.5)}
+let val={},top_=1,gap=1
+function count(){const f=e=>in_tile.map(l=>l.length?mean(l.map(i=>one(e,i))):NaN);val={S:f(S),M:f(M),E:f(eyes)};val.d=val.M.map((v,i)=>v-val.S[i]);top_=Math.max(...[...val.S,...val.M].filter(isFinite),.1);gap=Math.max(...val.d.filter(isFinite).map(Math.abs),.1)}
+const domes=[["S",S.name],["M",M.name],["d","Difference: blue where the second network is better"],["E","Good eyes: what the view itself allows"]]
+domes.forEach(([k,n])=>{const c=document.createElement("div");c.className="card";c.innerHTML='<h3></h3><div class="big"></div><small></small><canvas class="dome"></canvas><div class="bar"></div><div class="ends"><span></span><span></span></div>';c.querySelector("h3").textContent=n;c.dataset.k=k;$("#domes").append(c)
+ const v=c.querySelector("canvas");v.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,far:0};v.setPointerCapture(e.pointerId)}
+ v.onpointermove=e=>{if(drag){const x=e.clientX-drag.x,y=e.clientY-drag.y;drag.far=Math.max(drag.far,Math.hypot(x,y));yaw=drag.yaw-x*.5;pitch=Math.max(-10,Math.min(89,drag.pitch+y*.4));tip();draw();return}const t=hit(v,e);if(t!=over){over=t;draw()}tip(t,e)}
+ v.onpointerup=e=>{const d=drag;drag=null;if(d&&d.far<5){const t=hit(v,e);if(t!=null){picked=t;draw();shots()}}};v.onpointercancel=()=>drag=null;v.onpointerleave=()=>{over=null;tip();draw()}})
+const at=(a,u,r=1)=>{a*=R;u*=R;return[r*Math.cos(u)*Math.cos(a),r*Math.cos(u)*Math.sin(a),r*Math.sin(u)]}
+function eye(w,h){const a=yaw*R,u=pitch*R,s=w*.36,A=Math.cos(a),B=Math.sin(a),C=Math.cos(u),E=Math.sin(u);return p=>[w/2+s*(-B*p[0]+A*p[1]),h*.66-s*(-E*A*p[0]-E*B*p[1]+C*p[2]),C*A*p[0]+C*B*p[1]+E*p[2]]}
+const shape=D.tiles.map(([a,u,w])=>{const l=[],n=4,p=[a-w,a+w,u-5,u+5];for(let i=0;i<=n;i++)l.push(at(p[0]+(p[1]-p[0])*i/n,p[2]));for(let i=0;i<=n;i++)l.push(at(p[1]-(p[1]-p[0])*i/n,p[3]));return l})
+function color(k,t){const v=val[k][t];return isFinite(v)?k=="d"?both(v/gap):ramp(v/top_):"transparent"}
+function hit(v,e){const b=v.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,P=eye(b.width,b.height);let best=null,z=-9;shape.forEach((s,t)=>{const q=s.map(P);let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++)if(q[i][1]>y!=q[j][1]>y&&x<(q[j][0]-q[i][0])*(y-q[i][1])/(q[j][1]-q[i][1])+q[i][0])c=!c;const d=mean(q.map(r=>r[2]));if(c&&d>z){z=d;best=t}});return best}
+function path(c,l){c.beginPath();l.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]))}
+function sheet(v){const b=v.getBoundingClientRect(),q=devicePixelRatio||1;if(v.width!=Math.round(b.width*q)||v.height!=Math.round(b.height*q)){v.width=Math.round(b.width*q);v.height=Math.round(b.height*q)}const c=v.getContext("2d");c.setTransform(q,0,0,q,0,0);c.clearRect(0,0,b.width,b.height);return[c,b.width,b.height]}
+function draw(){document.querySelectorAll("#domes .card").forEach(card=>{const k=card.dataset.k,[c,w,h]=sheet(card.querySelector("canvas")),P=eye(w,h),ink=css("--ink"),soft=css("--soft")
+ c.strokeStyle=css("--line");c.lineWidth=1.5;path(c,Array.from({length:61},(_,i)=>P(at(i*6,0,1.06))));c.stroke()
+ const parts=shape.map((s,t)=>{const q=s.map(P);return[mean(q.map(r=>r[2])),()=>{path(c,q);c.closePath();c.fillStyle=color(k,t);c.fill();c.strokeStyle=css("--card");c.lineWidth=1.2;c.stroke();if(t==picked||t==over){c.strokeStyle=ink;c.lineWidth=t==picked?3:1.5;c.stroke()}}]})
+ c.font="13px system-ui";c.textAlign="center";[["front",0],["arm's left",90],["arm's right",-90],["back",180]].forEach(([n,a])=>{const p=P(at(a,0,1.28));parts.push([p[2],()=>{c.fillStyle=soft;c.fillText(n,Math.max(32,Math.min(w-32,p[0])),Math.min(h-5,p[1]+5))}])})
+ parts.push([0,()=>{const box=[[.12,-.1],[.12,.1],[-.24,.1],[-.24,-.1]];c.fillStyle=soft;path(c,box.map(p=>P([...p,0])));c.fill();path(c,box.map(p=>P([...p,.12])));c.fill();c.strokeStyle=soft;c.lineCap="round";c.lineJoin="round";c.lineWidth=7;path(c,[[0,0,.12],[0,0,.3],[.2,0,.42],[.34,0,.32]].map(P));c.stroke()}])
+ parts.sort((a,b)=>a[0]-b[0]).forEach(p=>p[1]())})}
+function heads(){document.querySelectorAll("#domes .card").forEach(card=>{const k=card.dataset.k,v=val[k].filter(isFinite),m=mean(v),e=card.querySelectorAll(".ends span"),g=card.querySelector(".bar");card.querySelector(".big").textContent=(k=="d"&&m>0?"+":"")+say(m)
+ const lo=val[k].indexOf(Math.min(...v)),hi=val[k].indexOf(Math.max(...v));card.querySelector("small").textContent=k=="d"?`${v.filter(x=>x<0).length} of ${v.length} directions got better`:k=="E"&&what=="px"?"set to 1.5 px":`best ${say(val[k][lo])}, worst ${say(val[k][hi])}`
+ const steps=Array.from({length:13},(_,i)=>k=="d"?both(i/6-1):ramp(i/12));g.style.background=`linear-gradient(90deg,${steps})`;e[0].textContent=k=="d"?`better by ${say(gap)}`:say(0);e[1].textContent=k=="d"?`worse by ${say(gap)}`:say(top_)})}
+const name_=t=>{const[a,u]=D.tiles[t];return`${Math.abs(a)<1?"straight in front":Math.round(Math.abs(a))+"° to the arm's "+(a>0?"left":"right")}, ${u}° up`}
+function line(b,v,n,c){const d=document.createElement("div"),k=document.createElement("span"),s=document.createElement("b");k.className="key";k.style.background=c||"transparent";s.textContent=v;d.append(k,s," "+n);b.append(d)}
+function tip(t,e,rows,head){const b=$("#tip");if(t==null&&!rows){b.style.display="none";return}b.textContent="";const h=document.createElement("div");h.textContent=head||name_(t);b.append(h)
+ rows=rows||[[say(val.S[t]),S.name,css("--one")],[say(val.M[t]),M.name,css("--two")],[say(val.E[t]),"good eyes"],[mean(in_tile[t].map(i=>D.seen[i])).toFixed(0)+" of 36","points visible"]];rows.forEach(r=>line(b,...r));b.style.display="block";b.style.left=Math.min(innerWidth-270,e.clientX+16)+"px";b.style.top=Math.min(innerHeight-b.offsetHeight-8,e.clientY+14)+"px"}
+// average for a slice of the dome. The poses are what differs by chance, so they give the range
+function slice(e,ok){const by=Array.from({length:D.poses},()=>[]);D.tile.forEach((t,i)=>ok(D.tiles[t])&&by[D.pose[i]].push(one(e,i)));const m=by.filter(l=>l.length).map(mean),c=mean(m);return[c,2*Math.sqrt(mean(m.map(v=>(v-c)**2))/Math.max(1,m.length-1))]}
+const charts=[["By how far the camera stands to the side",Array.from({length:9},(_,i)=>-80+20*i),x=>t=>Math.abs(t[0]-x)<=10,x=>x?Math.abs(x)+"°"+(x<0?" R":" L"):"front"],["By how high it stands",[5,15,25,35,45,55,65,75,85],x=>t=>t[1]==x,x=>x+"°"]]
+charts.forEach(([n])=>{const c=document.createElement("div");c.className="card";c.innerHTML='<h3></h3><small></small><canvas style="height:230px"></canvas>';c.querySelector("h3").textContent=n;$("#lines").append(c)})
+function lines(){charts.forEach(([n,xs,ok,label],k)=>{const card=$("#lines").children[k],[c,w,h]=sheet(card.querySelector("canvas")),L=44,B=26,rows=[[S,"--one"],[M,"--two"]].map(([e,q])=>[xs.map(x=>slice(e,ok(x))),css(q),e.name]),high=Math.max(...rows.flatMap(r=>r[0].map(v=>v[0]+v[1])),.1)*1.08,X=i=>L+14+(w-L-34)*i/(xs.length-1),Y=v=>h-B-(h-B-12)*Math.max(0,v)/high
+ const s=card.querySelector("small");s.textContent="";rows.forEach(r=>{const q=document.createElement("span");q.className="key";q.style.background=r[1];const l=document.createElement("span");l.className="lab";l.textContent=r[2];s.append(q,l)});s.append("Band: 95% range over the poses")
+ c.font="12px system-ui";for(let i=0;i<=3;i++){const v=high*i/3;c.strokeStyle=css("--line");c.lineWidth=1;path(c,[[L,Y(v)],[w,Y(v)]]);c.stroke();c.fillStyle=css("--soft");c.textAlign="right";c.fillText(say(v),L-6,Y(v)+4)}c.textAlign="center";xs.forEach((x,i)=>c.fillText(label(x),X(i),h-7))
+ rows.forEach(r=>{path(c,[...r[0].map((v,i)=>[X(i),Y(v[0]+v[1])]),...r[0].map((v,i)=>[X(i),Y(v[0]-v[1])]).reverse()]);c.globalAlpha=.16;c.fillStyle=r[1];c.fill();c.globalAlpha=1;path(c,r[0].map((v,i)=>[X(i),Y(v[0])]));c.strokeStyle=r[1];c.lineWidth=2;c.stroke()})
+ const v=card.querySelector("canvas");v.onpointermove=e=>{const b=v.getBoundingClientRect(),i=Math.max(0,Math.min(xs.length-1,Math.round((e.clientX-b.left-L-14)/(w-L-34)*(xs.length-1))));tip(null,e,rows.map(r=>[say(r[0][i][0])+" ± "+r[0][i][1].toFixed(1),r[2],r[1]]),label(xs[i]))};v.onpointerleave=()=>tip()})}
+function shots(){const box=$("#shots");box.textContent="";if(picked==null){$("#where").textContent="Pictures: click a tile on a dome";return}const e=D.runs[+$("#who").value];$("#where").textContent="Pictures from "+name_(picked)
+ ;[...in_tile[picked]].sort((a,b)=>one(e,b)-one(e,a)||mean(e.error[b])-mean(e.error[a])).forEach(i=>{const f=document.createElement("figure"),v=document.createElement("canvas"),t=document.createElement("figcaption"),g=new Image();v.width=v.height=384;t.textContent=`pose ${D.pose[i]}: ${mean(e.error[i].map(q=>Math.min(q,30))).toFixed(1)}°, points ${e.px[i]} px off`;f.append(v,t);box.append(f)
+ g.onload=()=>{const c=v.getContext("2d");c.drawImage(g,0,0,384,384);for(let p=0;p<36;p++){if(D.visible[i][p]=="0")continue;const a=D.true[i].slice(2*p,2*p+2),b=e.found[i].slice(2*p,2*p+2);c.strokeStyle="#ffdc00";c.lineWidth=1.5;path(c,[a,b]);c.stroke();[[a,"#3cdc3c",4],[b,"#f03030",2.5]].forEach(([q,k,r])=>{c.fillStyle=k;c.beginPath();c.arc(q[0],q[1],r,0,7);c.fill()})}};g.src=D.number[i]+".jpg"})}
+function table(){const t=$("#table");t.textContent="";const add=(l,h)=>{const r=t.insertRow();l.forEach(v=>{const c=document.createElement(h?"th":"td");c.textContent=v;r.append(c)})};add(["to the side","up",S.name,M.name,"difference","good eyes","points visible"],1);D.tiles.forEach(([a,u],i)=>in_tile[i].length&&add([Math.round(a)+"°",u+"°",say(val.S[i]),say(val.M[i]),say(val.d[i]),say(val.E[i]),mean(in_tile[i].map(j=>D.seen[j])).toFixed(0)]))}
+function all(){$("#joint").disabled=what=="px";count();heads();draw();lines();table()}
+$("#about").textContent=`${D.tile.length} simulated pictures the networks never trained on: ${D.poses} poses of the arm, each on its own desk like yours, seen from ${T} directions at 60 cm. Two or three lamps, medium cables, average webcam. Only the direction changes.`
+D.runs.forEach((r,i)=>$("#who").add(new Option(r.name,i,i==1,i==1)));$("#what").onchange=e=>{what=e.target.value;all();shots()};$("#joint").onchange=e=>{joint=+e.target.value;all();shots()};$("#who").onchange=shots;$("#front").onclick=()=>{yaw=0;pitch=20;draw()}
+addEventListener("resize",()=>{draw();lines()});dark.onchange=all;all();shots()
+</script></html>

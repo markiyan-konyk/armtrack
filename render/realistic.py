@@ -23,6 +23,7 @@ import numpy as np
 
 import blend as b
 import cables
+import dome
 import rooms
 from armtrack import camera
 from armtrack.arm import Arm
@@ -35,6 +36,9 @@ mix = {k: float(v) for k, v in mix.items()}
 ZONE = float(sys.argv[5]) if len(sys.argv) > 5 else 0.6
 CLEAR = 4.5  # below this the arm drowns in the dark or in the grain
 COVERED = 0.25  # more of the arm than this behind a box or a mug: thrown away
+DOME = "dome" in mix  # the angle test: dome.py says where the camera stands
+if DOME:
+    rooms.MOODS = dome.MOODS
 
 scene = b.start(8)  # light samples per pixel: 32 looks the same and takes three times as long
 arm = Arm()
@@ -95,8 +99,9 @@ def labels(rng):
     return "purple" if purple else "other"
 
 
-def draw_arm(rng):
+def draw_arm(rng, fixed=None):
     grey, tint = np.exp(rng.uniform(np.log(0.15), np.log(0.6))), rng.normal(1, 0.025, 3) * [1, 1, rng.uniform(1, 1.12)]
+    grey = fixed or grey
     body = np.array([(0.012, 0.012, 0.013), (0.045, 0.030, 0.014), (0.040, 0.034, 0.022), (0.018, 0.024, 0.022)][rng.integers(0, 4)]) * rng.uniform(0.5, 1.5)  # black, or smoky brown and green
     smoky = b.grain(b.material(rough=rng.uniform(0.1, 0.45)), body * 0.5, body * 1.4, (1, 1, 1), 3, rng.uniform(90, 220))  # hints of what is inside
     plastic = b.bumpy(b.material(grey * tint, rng.uniform(0.55, 0.9), shine=0.35), 1, 0.6, 0.0003, (3, 3, 3300))  # layer lines
@@ -134,17 +139,18 @@ begin, unclear, covered = time.time(), 0, 0
 for i in range(first, first + count):
     if f"{i:05d}.jpg" in done or i in done:
         continue  # drawn already: just start it again after a crash
-    rng = np.random.default_rng([2026, i])
+    tile, pose = dome.which(i) if DOME else (None, None)
+    rng = np.random.default_rng([2026, dome.FIRST, pose] if DOME else [2026, i])
     b.clean()
     q = arm.random_pose(rng)
     arm.set(q)
-    f = camera.focal(rng.normal(55, 1.5))
+    f = camera.focal(55 if DOME else rng.normal(55, 1.5))
     whole = arm.outline()
-    eye, turn, spot = camera.random_front_camera(rng, whole, f, **camera.zone(rng, ZONE))
+    eye, turn, spot = dome.place(tile, whole, f) if DOME else camera.random_front_camera(rng, whole, f, **camera.zone(rng, ZONE))
     place = str(rng.choice(list(mix), p=np.array(list(mix.values())) / sum(mix.values())))
-    chosen = rooms.PLACES[place](rng)
-    chosen["arm"] = draw_arm(rng)
-    chosen["cables"] = cables.draw(arm, rng)
+    chosen = rooms.PLACES["home_desk" if DOME else place](rng)
+    chosen["arm"] = draw_arm(rng, dome.GREY if DOME else None)
+    chosen["cables"] = cables.draw(arm, rng, dome.MESS if DOME else None)
 
     # the square to draw: the whole arm with some room around it, never outside the webcam's picture
     p = camera.project(whole, turn, eye, f)
@@ -162,7 +168,9 @@ for i in range(first, first + count):
     seen, shown = camera.project(at, turn, eye, f), arm.visible(eye, at) > 0
     bpy.context.view_layer.update()
     cable, thing = in_the_way(eye, at, shown)
-    if thing.sum() > COVERED * shown.sum():
+    if DOME:
+        chosen.update(tile=tile, pose=pose, covered=round(float(thing.sum() / max(shown.sum(), 1)), 2))
+    elif thing.sum() > COVERED * shown.sum():
         covered += 1
         print(json.dumps(dict(picture=i, why="covered", share=round(float(thing.sum() / shown.sum()), 2), place=place)), file=thrown, flush=True)
         continue
@@ -180,8 +188,8 @@ for i in range(first, first + count):
     drawn.pixels.foreach_get(light)
     light = light.reshape(drawn.size[1], drawn.size[0], 4)[::-1, :, :3]
     bpy.data.images.remove(drawn)
-    photo, look = webcam(light, rng, (seen - [left, top])[shown])
-    if look["clear"] < CLEAR:
+    photo, look = webcam(light, rng, (seen - [left, top])[shown], fixed=dome.WEBCAM if DOME else {})
+    if look["clear"] < CLEAR and not DOME:
         unclear += 1
         print(json.dumps(dict(picture=i, why="not readable", clear=round(look["clear"], 2), place=place)), file=thrown, flush=True)
         continue

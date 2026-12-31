@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 
 
-def webcam(light, rng, points=None, scale=1.0):
+def webcam(light, rng, points=None, scale=1.0, fixed={}):
     """`light` is linear RGB from the renderer, at the webcam's own pixel size. Returns a BGR uint8 picture and the settings.
 
     `clear` says how well the `points` (pixels) stand out: how much the brightness changes around them, against the noise."""
@@ -12,6 +12,7 @@ def webcam(light, rng, points=None, scale=1.0):
         soft=float(rng.uniform(0.45, 1.0)), move=float(rng.uniform(1.2, 3)) if rng.random() < 0.12 else 0.0, noise=float(np.exp(rng.uniform(np.log(0.002), np.log(0.011)))),
         sharpen=float(rng.uniform(0, 1.8)), curve=float(rng.uniform(1.9, 2.5)), quality=int(rng.integers(55, 93)), contrast=float(rng.uniform(1.0, 1.5)), colour=float(rng.uniform(0.5, 1.05)),
         balance=float(rng.uniform(0.3, 0.95)), blotches=float(np.exp(rng.uniform(np.log(0.0015), np.log(0.012)))), patch=float(rng.uniform(1.2, 3)))
+    s.update(fixed)
     s["soft"], s["move"] = s["soft"] * scale, s["move"] * scale  # `scale`: file pixels per webcam pixel, if the picture is smaller
     s["noise"], s["patch"] = s["noise"] * scale, s["patch"] * scale
     x = np.clip(np.nan_to_num(light.astype(np.float32)), 0, 50)

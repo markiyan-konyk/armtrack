@@ -150,6 +150,11 @@ Levenberg–Marquardt over camera and joints, points weighted by how sure the ne
 - for `general` and for `home`, always both
 - the ten poses are used **once**. If they are used again after changing something, say so
 
+## 11b. The angle test
+`render/dome.py`, `learning/dome.py`. Simulated, never trained on, not used to choose a step of a training. 40 random poses, each on its own desk like Mark's (`home_desk`), every one seen from the same 104 directions: the front half of a sphere, 10° steps, 5° to 85° up, 90° to each side, 60 cm from the shoulder. 4,160 pictures, numbers from 2,000,000. Between two directions only the direction changes. In the middle of their range and always the same: grey of the arm (0.30), mess of the cables (0.40), every setting of the webcam. Two or three lamps, their places by chance. **Nothing is thrown away,** unlike in `val`, so the two can't be compared directly.
+
+"Good eyes" is the solver alone, given the visible points 1.5 px off (middle, at 384): roughly what the view itself allows.
+
 ## 12. Assumptions, and what happens if they are wrong
 | | Assumption | If wrong | How to find out |
 |---|---|---|---|
