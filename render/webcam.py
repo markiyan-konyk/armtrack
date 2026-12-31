@@ -49,6 +49,8 @@ def webcam(light, rng, points=None, scale=1.0, fixed={}):
         u, v = np.clip(points[:, 0], 0, w - 1).astype(int), np.clip(points[:, 1], 0, h - 1).astype(int)
         r = 6
         around = [(slice(max(0, b - r), b + r + 1), slice(max(0, a - r), a + r + 1)) for a, b in zip(u, v)]
+        last = 255 * np.clip(x, 0, 1).mean(2)
+        s["lost"] = float(np.mean([last[k].max() < 40 or last[k].min() > 235 for k in around]))  # share of the points in pure black or white
         s["clear"] = float(np.median([clean[k].std() / np.hypot(2, grain[k].mean()) for k in around]))
     out = (np.clip(x, 0, 1) * 255).astype(np.uint8)[:, :, ::-1]
     return cv2.imdecode(cv2.imencode(".jpg", out, [cv2.IMWRITE_JPEG_QUALITY, s["quality"]])[1], 1), s

@@ -24,6 +24,7 @@ import numpy as np
 import blend as b
 import cables
 import dome
+import more
 import rooms
 from armtrack import camera
 from armtrack.arm import Arm
@@ -36,9 +37,12 @@ mix = {k: float(v) for k, v in mix.items()}
 ZONE = float(sys.argv[5]) if len(sys.argv) > 5 else 0.6
 CLEAR = 4.5  # below this the arm drowns in the dark or in the grain
 COVERED = 0.25  # more of the arm than this behind a box or a mug: thrown away
+LOST = 0.25  # second round only: more of the points than this in pure black or burnt white
 DOME = "dome" in mix  # the angle test: dome.py says where the camera stands
-if DOME:
-    rooms.MOODS = dome.MOODS
+MORE = not DOME and all(k in more.PLACES for k in mix)  # the second round: more.py
+if DOME or MORE:
+    rooms.MOODS = (dome if DOME else more).MOODS
+rooms.PLACES.update(more.PLACES)
 
 scene = b.start(8)  # light samples per pixel: 32 looks the same and takes three times as long
 arm = Arm()
@@ -129,7 +133,13 @@ def in_the_way(eye, at, shown):
 
 
 (out / "clean").mkdir(parents=True, exist_ok=True)
-done = {json.loads(line)["picture"] for f in ("answers.jsonl", "thrown.jsonl") if (out / f).exists() for line in open(out / f)}
+done = set()
+for f in ("answers.jsonl", "thrown.jsonl"):
+    for line in open(out / f) if (out / f).exists() else ():
+        try:
+            done.add(json.loads(line)["picture"])
+        except ValueError:
+            pass  # half written in a power cut
 answers, thrown = open(out / "answers.jsonl", "a"), open(out / "thrown.jsonl", "a")
 about = dict(command=sys.argv[1:], seed=[2026, "picture number"], samples=scene.cycles.samples, zone=ZONE, clear=CLEAR, covered=COVERED, mix=mix, blender=bpy.app.version_string,
              mujoco=mujoco.__version__, numpy=np.__version__, opencv=cv2.__version__, commit=os.popen("git rev-parse --short HEAD 2>/dev/null").read().strip(), when=time.strftime("%Y-%m-%d %H:%M"))
@@ -147,6 +157,7 @@ for i in range(first, first + count):
     f = camera.focal(55 if DOME else rng.normal(55, 1.5))
     whole = arm.outline()
     eye, turn, spot = dome.place(tile, whole, f) if DOME else camera.random_front_camera(rng, whole, f, **camera.zone(rng, ZONE))
+    more.arm, rooms.eye = whole, eye
     place = str(rng.choice(list(mix), p=np.array(list(mix.values())) / sum(mix.values())))
     chosen = rooms.PLACES["home_desk" if DOME else place](rng)
     chosen["arm"] = draw_arm(rng, dome.GREY if DOME else None)
@@ -159,8 +170,9 @@ for i in range(first, first + count):
     corner = np.clip(corner, p.max(0) + 4 - size, p.min(0) - 4)
     left, top = (int(v) for v in np.clip(corner, 0, [camera.WIDTH - size, camera.HEIGHT - size]))
     r = scene.render
-    r.border_min_x, r.border_max_x = left / camera.WIDTH, (left + size) / camera.WIDTH
-    r.border_min_y, r.border_max_y = 1 - (top + size) / camera.HEIGHT, 1 - top / camera.HEIGHT
+    in_ = 0.25 if MORE else 0  # a quarter pixel inwards: the first round sits on the edge, where Blender sometimes rounds to the wrong row
+    r.border_min_x, r.border_max_x = (left + in_) / camera.WIDTH, (left + size + in_) / camera.WIDTH
+    r.border_min_y, r.border_max_y = 1 - (top + size - in_) / camera.HEIGHT, 1 - (top - in_) / camera.HEIGHT
 
     arm.set(q)
     at = arm.points(q)
@@ -188,10 +200,15 @@ for i in range(first, first + count):
     drawn.pixels.foreach_get(light)
     light = light.reshape(drawn.size[1], drawn.size[0], 4)[::-1, :, :3]
     bpy.data.images.remove(drawn)
-    photo, look = webcam(light, rng, (seen - [left, top])[shown], fixed=dome.WEBCAM if DOME else {})
-    if look["clear"] < CLEAR and not DOME:
+    if MORE and light.shape[:2] != (size, size):
+        sys.exit(f"Picture {i} came out {light.shape[:2]}, not {size}")
+    if MORE:
+        chosen["level"] = float(np.mean(light))  # how bright the room really is: the files don't show it
+    dark = dict(exposure=float(rng.uniform(0.35, 0.9))) if MORE and chosen["lights"]["mood"] in ("night", "dim") else {}  # a webcam can't turn a dark room bright
+    photo, look = webcam(light, rng, (seen - [left, top])[shown], fixed=dome.WEBCAM if DOME else dark)
+    if (look["clear"] < CLEAR or MORE and look["lost"] > LOST) and not DOME:
         unclear += 1
-        print(json.dumps(dict(picture=i, why="not readable", clear=round(look["clear"], 2), place=place)), file=thrown, flush=True)
+        print(json.dumps(dict(picture=i, why="not readable", clear=round(look["clear"], 2), lost=round(look["lost"], 2), place=place, **({"mood": chosen["lights"]["mood"]} if MORE else {}))), file=thrown, flush=True)
         continue
     write_clean(out / "clean" / f"{i:05d}.jpg", light)
     cv2.imwrite(str(out / f"{i:05d}.jpg"), photo, [cv2.IMWRITE_JPEG_QUALITY, 95])

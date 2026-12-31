@@ -382,11 +382,15 @@ def furniture(rng, floor, count, looks=None):
 MOODS = dict(room=0.27, ceiling=0.13, lamp=0.15, lamps=0.13, dim=0.08, both=0.12, sun=0.12)
 
 
-def walls_and_light(rng, floor, paint=None):
+def walls_and_light(rng, floor, paint=None, paper=None):
     """Four walls, a ceiling, a window, a ceiling lamp and maybe a lamp close by. Returns what is on.
 
     `mood`: "room" (window, often a ceiling lamp too), "ceiling", "lamp" (one lamp close by, the rest nearly dark), "lamps" (two or three),
-    "dim" (weak daylight only), "both" (weak daylight and lamps) or "sun" (a hard beam through the window). Lamps stand in any direction."""
+    "dim" (weak daylight only), "both" (weak daylight and lamps) or "sun" (a hard beam through the window). Lamps stand in any direction.
+    Only in the second round (more.py): "harsh" (a small strong lamp straight at the arm), "desk_lamp" (a real one, shining on the table), "night" (one weak glow),
+    "blinds" (sun through slats), "strip" (a long thin light), "behind" (the lamp is behind the arm), "colours" (lamps of different colours).
+    `paper`: pixels for the wall behind, 2.4 m wide, and their name."""
+    given = paper
     turn = rng.normal(0, 0.35)
     mood = str(rng.choice(list(MOODS), p=list(MOODS.values())))
     back, front, side = -rng.uniform(0.35, 2.8), rng.uniform(1.8, 3.5), rng.uniform(1.2, 2.6)
@@ -397,8 +401,8 @@ def walls_and_light(rng, floor, paint=None):
         paper = rng.random() < 0.15
     wall = b.bumpy(b.material(paint, rng.uniform(0.5, 0.9), shine=0.3), rng.uniform(150, 500), rng.uniform(0.05, 0.4), 0.0006)
     behind = wall
-    if paper:
-        x, paper = patterns.draw(rng, (2.4, 2.4))
+    if paper or given:
+        x, paper = given or patterns.draw(rng, (2.4, 2.4))
         behind = b.picture(x, rough=0.8, true_colours=True)
         where, fit, swap, again = b.nodes(behind, "TexCoord", "Mapping", "SeparateXYZ", "CombineXYZ")
         fit.inputs["Scale"].default_value = (1 / 2.4,) * 3
@@ -420,13 +424,14 @@ def walls_and_light(rng, floor, paint=None):
         return b.about_z(turn) @ np.array([x, y, z])
     lights = []
 
-    def shine(name, spot, power, size, colour, toward=(0, 0, 0)):
+    def shine(name, spot, power, size, colour, toward=(0, 0, 0), kind="AREA"):
         """Switch a lamp on and write down where it stands, seen from the arm."""
         spot = np.array(spot, float)
         far = np.linalg.norm(spot)
-        b.lamp("AREA", spot, np.array(toward, float) + rng.normal(0, 0.12, 3) * [1, 1, 0], power, size, colour)
+        lamp = b.lamp(kind, spot, np.array(toward, float) + rng.normal(0, 0.12, 3) * [1, 1, 0], power, size, colour)
         lights.append(dict(name=name, around=float(np.degrees(np.arctan2(spot[1], spot[0]))), up=float(np.degrees(np.arcsin(spot[2] / far))), distance=float(far),
                            power=float(power), size=float(np.max(size)), colour=[float(c) for c in colour]))
+        return lamp
 
     def somewhere(low_, high_, near, far):
         """Any direction around the arm, evenly, but inside the room."""
@@ -464,7 +469,9 @@ def walls_and_light(rng, floor, paint=None):
     if mood == "ceiling" or mood == "room" and rng.random() < 0.55:
         spot = at(rng.uniform(max(back + 0.2, -1.4), min(front - 0.2, 2.0)), shift + rng.uniform(-0.8, 0.8) * side, floor + high - 0.04)
         shine("ceiling", spot, np.exp(rng.uniform(np.log(12), np.log(90))), rng.uniform(0.05, 0.6), tint(), spot * [1, 1, 0] + [0, 0, floor])
-    for _ in range(dict(lamp=1, lamps=rng.integers(2, 4), both=rng.integers(1, 3)).get(mood, int(rng.random() < 0.2))):
+    if mood in HARD:
+        HARD[mood](rng, shine, somewhere, tint)
+    for _ in range(dict(lamp=1, lamps=rng.integers(2, 4), both=rng.integers(1, 3), **dict.fromkeys(HARD, 0)).get(mood, int(rng.random() < 0.2))):
         spot = somewhere(8, 85, 0.45, 1.7)
         shine("lamp", spot, np.exp(rng.uniform(np.log(8), np.log(45))) * (spot @ spot), np.exp(rng.uniform(np.log(0.02), np.log(0.5))), tint())
     bright = [k["power"] / k["distance"] ** 2 / (1 + 3 * k["size"] ** 2) for k in lights]
@@ -481,8 +488,98 @@ def walls_and_light(rng, floor, paint=None):
             for k in range(rng.integers(2, 8)):
                 size = rng.uniform(0.04, 0.2, 3)
                 b.box(size, (back + 0.13, y - 0.4 + 0.1 * k, z + 0.0125 + size[2] / 2), printed(rng) if rng.random() < 0.4 else b.material(paint_of(rng), 0.6), turn)
-    world(None, rng, 0.02 if mood == "room" else np.exp(rng.uniform(np.log(0.002), np.log(0.06))))
-    return dict(paint=[float(c) for c in paint], paper=paper or None, wall_behind=float(-back), lights=lights)
+    world(None, rng, 0.02 if mood == "room" else np.exp(rng.uniform(np.log(0.002), np.log(0.06))) * (0.15 if mood == "night" else 1))
+    return dict(paint=[float(c) for c in paint], paper=paper or None, wall_behind=float(-back), turn=float(turn), lights=lights)
+
+
+# ---- the hard light of the second round
+
+eye = np.array([1.0, 0, 0])  # where the camera stands in this picture
+
+
+def harsh(rng, shine, somewhere, tint):
+    spot = somewhere(4, 85, 0.3, 1.0)
+    shine("harsh", spot, np.exp(rng.uniform(np.log(25), np.log(160))) * (spot @ spot), rng.uniform(0.006, 0.04), tint(), (0, 0, 0.14))
+
+
+def desk_lamp(rng, shine, somewhere, tint):
+    """Foot, pole and shade stand beside or behind the arm. The light falls on the table, the arm is in it or at its edge."""
+    from more import free
+    for _ in range(60):
+        a, r = rng.uniform(np.radians(65), np.radians(295)), rng.uniform(0.2, 0.42)
+        foot, high = r * np.array([np.cos(a), np.sin(a)]), rng.uniform(0.28, 0.55)
+        head = foot * rng.uniform(0.5, 0.95)
+        if free(*foot, 0.02, 0, high) and free(*head, 0.08, high - 0.09, high + 0.05):
+            break
+    else:
+        return harsh(rng, shine, somewhere, tint)
+    aim, look = rng.normal(0, 0.13, 2), b.material(paint_of(rng), 0.4, rng.choice([0, 0.8]))
+    top, target = np.array([*head, high]), np.array([*aim, 0.0])
+    b.cylinder(0.07, 0.016, (*foot, 0.008), look)
+    b.tube([[(*foot, 0.01), (*foot, high * 0.7), (*(foot * 0.7 + head * 0.3), high + 0.05), (*head, high + 0.03)]], 0.005, look).name = "handle"
+    z = (top - target) / np.linalg.norm(top - target)
+    x = np.cross([0, 1.0, 0], z)
+    x /= np.linalg.norm(x)
+    turn, n = np.stack([x, np.cross(z, x), z], 1), 40
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    rings = [np.stack([w * np.cos(t), w * np.sin(t), np.full(n, h)], 1) for w, h in ((0.066, -0.055), (0.05, 0.0), (0.022, 0.035), (0.0215, 0.034), (0.049, -0.001), (0.0645, -0.0545))]
+    b.solid("shade", np.concatenate(rings), [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(5) for i in range(n)], look, b.pose(turn, top), smooth=True)
+    colour = tint()
+    glow = b.material((0, 0, 0))
+    shade = glow.node_tree.nodes["Principled BSDF"]
+    shade.inputs["Emission Color"].default_value, shade.inputs["Emission Strength"].default_value = (*map(float, colour), 1), float(rng.uniform(5, 40))
+    b.ball((0.05, 0.05, 0.05), top - 0.012 * z, glow)
+    lamp = shine("desk_lamp", top - 0.045 * z, np.exp(rng.uniform(np.log(4), np.log(40))), rng.uniform(0.01, 0.03), colour, target, "SPOT")
+    lamp.data.spot_size, lamp.data.spot_blend = np.radians(rng.uniform(75, 130)), rng.uniform(0.1, 0.6)
+
+
+def night(rng, shine, somewhere, tint):
+    """The glow of a screen or a small light in the next corner."""
+    screen_ = rng.random() < 0.6
+    shine("glow", somewhere(5, 60, 0.4, 1.3), np.exp(rng.uniform(np.log(0.15), np.log(2))), (0.5, 0.3) if screen_ else rng.uniform(0.03, 0.2),
+          b.warmth(7500) * rng.uniform(0.5, 1, 3) if screen_ else tint(), (0, 0, 0.1))
+
+
+def blinds(rng, shine, somewhere, tint):
+    """Sun through slats. The slats only throw shadows: the camera doesn't see them and nothing is behind them."""
+    spot = somewhere(15, 65, 1.0, 2.2)
+    shine("blinds", spot, np.exp(rng.uniform(np.log(60), np.log(400))) * (spot @ spot), rng.uniform(0.006, 0.02), b.warmth(rng.uniform(3000, 6000)), (0, 0, 0.12))
+    z = spot / np.linalg.norm(spot)
+    x = np.cross([0, 0, 1.0], z)
+    x /= np.linalg.norm(x)
+    tilt = rng.normal(0, 0.1) + (np.pi / 2 if rng.random() < 0.2 else 0)
+    c, s = np.cos(tilt), np.sin(tilt)
+    turn = np.stack([x, np.cross(z, x), z], 1) @ np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+    step, look = rng.uniform(0.018, 0.05), b.material([0.5] * 3, 0.9)
+    wide = step * rng.uniform(0.35, 0.65)
+    for k in np.arange(-0.5, 0.5, step):
+        slat = b.box((1.2, wide, 0.001), (0, 0, 0), look)
+        slat.matrix_world = b.pose(turn, spot * 0.55 + turn @ [0, k, 0])
+        slat.visible_camera, slat.visible_glossy, slat.hide_viewport = False, False, True
+
+
+def strip(rng, shine, somewhere, tint):
+    colour = 0.15 + 0.85 * b.colour(rng, (0.9, 1), (0.5, 1)) if rng.random() < 0.5 else tint()
+    spot = somewhere(25, 85, 0.45, 1.3)
+    shine("strip", spot, np.exp(rng.uniform(np.log(5), np.log(40))) * (spot @ spot), (rng.uniform(0.6, 1.5), 0.012), colour)
+
+
+def behind(rng, shine, somewhere, tint):
+    away = np.arctan2(eye[1], eye[0]) + np.pi
+    for _ in range(100):
+        spot = somewhere(4, 50, 0.4, 1.6)
+        if abs((np.arctan2(spot[1], spot[0]) - away + np.pi) % (2 * np.pi) - np.pi) < 0.7:
+            break
+    shine("behind", spot, np.exp(rng.uniform(np.log(12), np.log(90))) * (spot @ spot), np.exp(rng.uniform(np.log(0.02), np.log(0.4))), tint(), (0, 0, 0.12))
+
+
+def colours(rng, shine, somewhere, tint):
+    for _ in range(rng.integers(2, 4)):
+        spot = somewhere(8, 85, 0.4, 1.4)
+        shine("coloured", spot, np.exp(rng.uniform(np.log(8), np.log(45))) * (spot @ spot), np.exp(rng.uniform(np.log(0.02), np.log(0.4))), 0.1 + 0.9 * b.colour(rng, (0.9, 1), (0.3, 1)))
+
+
+HARD = dict(harsh=harsh, desk_lamp=desk_lamp, night=night, blinds=blinds, strip=strip, behind=behind, colours=colours)
 
 
 def world(file, rng, strength):
