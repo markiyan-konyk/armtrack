@@ -44,4 +44,4 @@ Also by Claude in the chat.
 - `training.md`: twelve families of networks, three kinds of data, fair tuning. A plan, nothing trained.
 - `rounds/1.zip` is the renderer of 29 Dec, afternoon (3 of 10), for the main question of the article.
 - **Set up on the laptop:** private repo, `.venv` (6.2 GB), 12 of 12 tests pass. At first pytest crashed: the shell loads ROS, whose pytest plugins need `lark`. `pytest.ini` now skips them.
-- **The repo is public now.** Checked first: no photos, passwords or addresses in the files or the history, no hidden data in the two pictures in `docs/`.
+- **The repo is public now.** Checked first: no real photos, passwords or home address in the files or the history, no hidden data in the two pictures in `docs/`.
