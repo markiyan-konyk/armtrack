@@ -30,7 +30,7 @@ Agreed with Mark on 30 Dec. Only this, in this order. Everything else below is *
 - [ ] **2.3 Realistic:** `python tools/make.py val test realistic home_test home`, overnight. *Proof: `report.md` of each. Main light from all sides, nothing above 40% in one kind of room light.*
 
 ## 3. Training, as in `training.md`
-- [ ] **3.1 `learning/`** with family 1 (heatmaps on a ResNet), tested: it learns 100 pictures by heart. The other 11 families later.
+- [x] **3.1 `learning/`** with family 1 (heatmaps on a ResNet), tested: it learns 100 pictures by heart. The other 11 families later.
 - [ ] **3.2 (later) Step 1:** everybody, wide. Can start with S while the realistic ones are drawn only if both fit on the card: otherwise wait.
 - [ ] **3.3 A first usable network:** ResNet-18, 384 pixels, on M. Then the same on S and on R. *Proof: `solve.blind` on `val` under 5°.*
 - [ ] **3.4 (later) Steps 2 and 3.** *Proof: `docs/results.md`.*

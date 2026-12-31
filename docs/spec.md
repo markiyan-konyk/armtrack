@@ -120,7 +120,7 @@ COVERED = 0.25
 `thrown.jsonl` lists them. Say in the article how many. Real photos are **never** thrown away for being hard: report all of them.
 
 ## 8. The answers
-For every picture: joint angles, camera place and turn, focal length, cut-out, the 36 points in pixels, which of them can be seen, and every choice about the room. A point counts as seen if nothing lies between it and the camera: no part of the arm, no cable, no thing. The points agree with Blender's own camera within 0.03 pixels (sim).
+For every picture: joint angles, camera place and turn, focal length, cut-out, the 36 points in pixels, which of them can be seen, and every choice about the room. A point counts as seen if nothing lies between it and the camera: no part of the arm, no cable, no thing. The points agree with Blender's own camera within 0.03 pixels (sim). Some realistic files are one pixel wider or taller than their cut-out (5 of 88 checked): they are resized for training, so points can be off by up to one pixel there.
 
 ## 9. Simple pictures
 `render/quick.py`. The same arm, poses, cameras, cut-outs and cables, drawn by MuJoCo. A point behind a wire or a plug doesn't count as seen, calculated from the wires' shapes: it agrees with the drawn picture for 99.7% of 3,813 points (sim).
@@ -130,7 +130,13 @@ For every picture: joint angles, camera place and turn, focal length, cut-out, t
 - files of 384 × 384, clean. The webcam filters come on top in training, scaled to that size
 
 ## 9b. The networks
-Twelve families, three kinds of data, all tuned with the same time: `training.md`. That is for later. First one of them, not tuned: heatmaps on a ResNet-18. Nothing is trained yet. Write the real values here when it is.
+Twelve families, three kinds of data, all tuned with the same time: `training.md`. That is for later. First one of them, not tuned.
+
+**First network** (`learning/`): ResNet-18 (`resnet18.a1_in1k`, pretrained on ImageNet), three upsampling layers of 256, 36 maps of 96 × 96 for a picture of 384 × 384. Loss: cross entropy between each map and a round spot 1.5 cells wide, hidden points count 0.3. The place is the top of a parabola through the logarithm of the map. How wide the map spreads tells the solver how much to trust a point: points that may be more than 16 pixels off are left out, but the best 12 always count. AdamW, learning rate 0.001, one cycle, 80,000 steps of 32 pictures (2.56 million), averaged weights, the best step on `val` is kept.
+
+Every training picture gets a new webcam version at the webcam's own pixel size (`learning/webcam_gpu.py`, the same steps as section 6). Clean files don't know how dark the room was, so grain and blotches are multiplied by 0.6 to 2 by chance. Then: turned (normal, 10°), zoomed (0.82 to 1.16), shifted (normal, 4%), colours changed, up to three covered patches. No mirroring.
+
+**The main score** is the average error of the six joints with `solve.blind`, each error counted as 30° at most. The plain average stands next to it.
 
 ## 10. The solver
 Levenberg–Marquardt over camera and joints, points weighted by how sure the network is, far-off points count less. `solve.blind` knows nothing but the picture and tries 8 random starts. `solve.angles` and `solve.everything` also use the angles the arm was asked for, as a gentle pull. **Always say which one a number comes from.** Results so far (sim) are in `findings.md`.

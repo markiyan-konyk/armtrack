@@ -88,3 +88,20 @@ Judged twice, blind: the lowest score stays 1 (`pictures.md`). To the eye it is 
 **Step 2.1 done: 200,000 simple pictures** and 1,000 for the test, in 76 minutes, 9.5 GB, none missing, no doubles (`pictures/simple/report.md`). 85% patterned, one, two or three lamps a third each, main light a quarter from each side seen from the camera. Never fewer than 12 points seen, 24 in the middle. In 23 pictures a point lies up to 5 pixels outside the cut-out.
 
 **Step 2.3 started at 21:30,** `val`, `test`, `realistic`, `home_test`, `home`, with three Blenders in power-saver mode: about 1.1 s per picture while a short training test ran on the same card, processor 67 °C, card 65 °C. All of it: about 8 hours. It carries on after a crash with `BLENDERS=3 python tools/make.py val test realistic home_test home`.
+
+**Step 3.1, `learning/` works.** Written by a second Claude while the pictures were made, read and tested again by the first. ResNet-18 with heatmaps, details in `spec.md` 9b. All numbers simulated, solver `solve.blind`:
+
+| Check | Result | On how many |
+|---|---|---|
+| webcam on the graphics card against `webcam.py`, same settings | brightness at most 0.3 of 255 off, fine grain 0.998 of the original | 22 pictures |
+| the true points into the solver | 0.009° | 24 realistic |
+| **step 0:** 100 pictures by heart | middle error 0.76 px on the simple ones, 0.83 px on the realistic ones | the same 100 pictures |
+| **the zero point:** 10 minutes of training, only simple pictures | 6.9 px, **11.7°** (plain average 18.0°, middle 8.0°, 39% clearly wrong) | `val`, 921 pictures, `runs/rehearsal/score_val.json` |
+
+- The network knows when it doesn't know: points it thinks are 4 to 8 px off are really 4.5 px off, those at 8 to 16 px really 8.3 (middle, 300 simple pictures).
+- Pause, hard kill and carrying on were tried. It stops by itself when the card is above 83 °C or the processor above 95 °C for a minute.
+- **Speed:** 90 pictures per second while two Blenders drew, 115 at best next to the simple drawing. Never measured with a free card. So the first training is 2.56 million pictures, not 4: 6 to 8 hours.
+- **What failed on the way:** the first version ran at 62 per second (slow JPEG). The heat watch died silently once, because `nvidia-smi` hung: it asks the driver directly now and warns if readings stop. An expired Hugging Face login blocked the public weights: they are fetched without a login.
+- **Not shown:** that an interrupted training ends with exactly the same weights as one without a break.
+
+**`val` is drawn:** 921 pictures, 79 of 1,000 thrown away (73 not readable, 6 covered), about 1 s each. Main light 30, 25, 20 and 25% from the four sides, no kind of light above 27%.
