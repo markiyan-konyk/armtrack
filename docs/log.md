@@ -155,4 +155,4 @@ So it is real, **but it is simulation on simulation:** the same renderer drew th
 
 **Real photos:** none can be measured yet. Those from 30 Dec show the old arm, which has another box, so our 36 points aren't on it.
 
-**Next:** the same training on simple pictures only (`first_S`), then on realistic only (`first_R`).
+**Next:** the same training on simple pictures only (`first_S`). Mark decided on 31 Dec: `first_R` doesn't start by itself. First we look at S and M together, and at whether more realistic pictures or a better network would pay off.
