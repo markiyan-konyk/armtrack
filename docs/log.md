@@ -72,3 +72,15 @@ So: `simple` takes about 1 hour, all 27,500 realistic ones about 9.5 hours. Trai
 **Heat.** In performance mode, drawing simple pictures kept the processor at 97 to 101 °C. In power-saver mode it is 74 °C, the graphics card 57 °C, and it draws just as fast: 55 per second. So everything runs in power-saver mode now. The speeds of realistic pictures and training above were measured in performance mode.
 
 **19 webcam photos of the old arm** (another model, same plastic and servos, by hand, 640 x 480). They show: servos aren't black but see-through dark with purple labels, the grey is lighter and a bit blue, strong grain. The blur comes from the hand: Mark's camera will stand still.
+
+**Step 2.2, round 3 of the pictures.** Measured against Mark's 35 webcam photos: ours had too little contrast (42 against 56 to 65), hardly any burnt whites or deep blacks. A blind judge added: brown tint everywhere, navy servos with blank labels, empty scenes, clean colours. What changed:
+
+- servos black or smoky, with crooked labels, 60% of them purple with a dark bar as on Mark's
+- the webcam corrects the colour of the lamp by itself, has more contrast, paler colours, blotches of colour in the dark, stronger sharpening
+- rug loops are little hills, the lines of Mark's rug thinner and further apart, after his phone photo
+- the edges of printed patterns no longer show big pixels
+- more things around the arm, a power supply with coloured wires, cables that run out of the picture, dust in heaps, calmer wood, a darker desk
+- too dark pictures got through because of the contrast: `CLEAR` from 3.5 to 4.5
+- **the denoiser runs on the graphics card:** 2.3 s instead of 5.2 s per picture while the simple ones were being drawn, the same picture within 0.5 of 255
+
+Judged twice, blind: the lowest score stays 1 (`pictures.md`). To the eye it is a big step, for a judge it isn't enough.

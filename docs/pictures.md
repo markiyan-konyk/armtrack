@@ -36,6 +36,15 @@ Start from "not good enough" and look for proof. Done by a fresh agent that hasn
 
 The last word has the score on real photos. Beautiful pictures that don't lower it are a waste.
 
+**30 Dec, two fresh judges, blind:** 8 of Mark's webcam photos mixed with 8 simulated pictures each time. Both judges told all 16 apart. The photos show Mark's old arm, another model, so the arm itself could give it away.
+
+| Lowest score of any picture | Light | Materials | Arm | Cables | Background | Webcam look | **Verdict** |
+|---|---|---|---|---|---|---|---|
+| first try of round 3 | 3 | 2 | 2 | 2 | 1 | 1 | **1** |
+| after its list was worked off | 2 | 1 | 2 | 2 | 1 | 2 | **1** |
+
+The second judge's overall scores were 4, 3, 4, 4, 2, 3. After it came calmer wood and dust, a power supply with wires, more things: not judged again. By the rule above that is still "only to find bugs". The pictures are drawn anyway, because Mark wants a first network by the deadline: real photos will say how bad it is.
+
 **Verdict of 29 Dec, evening: 4 of 10.** Judged by the Claude that made them, against seven phone photos of Mark's room, without the arm in them. So take it as a first guess and judge again with a fresh agent.
 
 | | | What gives it away |
@@ -86,6 +95,7 @@ A person must be able to see which part points where. If not, the network only g
 ## Known faults of today's pictures
 - cables can cut through parts and stand up like stiff wire
 - the rug is a flat board with a bumpy look: no real loops, no waves in its edge
+- bright spots have no glow around them, servos are smoky but not see-through
 - beds, slippers and chairs are rough shapes, most things have one plain colour
 - no lens distortion: correct the real photos with a chessboard instead
 - only 8 outdoor surroundings, all from Blender. Free ones: polyhaven.com, into `rooms/`

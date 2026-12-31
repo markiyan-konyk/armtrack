@@ -101,7 +101,7 @@ def floor_look(rng):
     kind = str(rng.choice(["boards", "carpet", "tiles", "patterned"], p=[0.45, 0.15, 0.1, 0.3]))
     if kind == "boards":
         light = np.array([[0.40, 0.21, 0.08], [0.58, 0.40, 0.23], [0.19, 0.10, 0.05], [0.6, 0.52, 0.42], [0.3, 0.28, 0.26]][rng.integers(0, 5)]) * rng.uniform(0.7, 1.2)
-        return b.planks(rng.uniform(0.05, 0.2), rng.uniform(0.3, 1.8), light * rng.uniform(0.25, 0.7), light, rng.uniform(0.0003, 0.0015), rng.uniform(0.15, 0.55), rng.uniform(0, 3.2), rng.uniform(0.5, 1.5)), kind
+        return b.planks(rng.uniform(0.05, 0.2), rng.uniform(0.3, 1.8), light * rng.uniform(0.45, 0.8), light, rng.uniform(0.0003, 0.0015), rng.uniform(0.15, 0.55), rng.uniform(0, 3.2), rng.uniform(0.5, 1.5)), kind
     if kind == "carpet":
         return b.bumpy(b.material(b.colour(rng, (0.08, 0.6), (0, 0.35)), 0.95, shine=0.1), 700, 0.9, 0.003), kind
     if kind == "patterned":
@@ -198,10 +198,11 @@ def lamp_stand(rng, x, y, top):
 
 def crumbs(rng, top, count, far=0.45, on=lambda x, y: True):
     """Dust, crumbs, bits of plastic."""
-    pale, dark = b.material([0.4, 0.36, 0.3], 0.9), b.material([0.05] * 3, 0.9)
+    pale, dark = b.material([0.16, 0.145, 0.12], 0.9), b.material([0.04] * 3, 0.9)
+    heaps = np.stack([rng.uniform(-0.3, far, 4), rng.uniform(-far, far, 4)], 1)
     for _ in range(count):
-        x, y = rng.uniform(-0.3, far), rng.uniform(-far, far)
-        size = np.exp(rng.uniform(np.log(0.0004), np.log(0.0013)))
+        x, y = heaps[rng.integers(0, 4)] + rng.normal(0, 0.07, 2) if rng.random() < 0.7 else (rng.uniform(-0.3, far), rng.uniform(-far, far))
+        size = np.exp(rng.uniform(np.log(0.0003), np.log(0.0011)))
         if on(x, y):
             b.box(size * rng.uniform(0.5, 1.5, 3), (x, y, top + size / 2), pale if rng.random() < 0.7 else dark, rng.uniform(0, 3))
 
@@ -265,16 +266,42 @@ def loose_wire(rng, x, y, top):
         b.tube([[(*q, top + r) for q in p]], r, b.material(paint_of(rng), 0.5)).name = "lead"
 
 
+def supply(rng, x, y, top, angle):
+    """A computer's power supply: grey metal, a grille, and a bundle of coloured wires with plugs."""
+    case, black = b.material([rng.uniform(0.15, 0.45)] * 3, rng.uniform(0.25, 0.45), 0.8), b.material([0.01] * 3, 0.5)
+    b.box((0.14, 0.15, 0.086), (0, 0, top + 0.043), case, angle, (x, y, 0), 0.002)
+    holes = np.full((86, 150, 3), 0.3, np.float32)
+    for v in range(8, 80, 7):
+        for u in range(8 + v % 2 * 3, 144, 7):
+            cv2.circle(holes, (u, v), 2, [0.01] * 3, -1)
+    b.panel(0.145, 0.082, (0.0705, 0, top + 0.043), b.picture(holes, rough=0.4, true_colours=True), angle, (x, y, 0))
+    if rng.random() < 0.6:
+        b.box((0.14, 0.12, 0.0004), (0.01, 0, top + 0.0865), printed(rng, 0.8), angle + rng.normal(0, 0.2), (x, y, 0))
+    way, start = b.about_z(angle + rng.normal(0, 0.5))[:2, :2] @ [1, 0], np.array([x, y]) + b.about_z(angle)[:2, :2] @ [0.07, 0.05]
+    shades = [(0.5, 0.01, 0.01), (0.012, 0.012, 0.012), (0.7, 0.45, 0.02), (0.7, 0.7, 0.68), (0.02, 0.25, 0.04)]
+    for k in range(rng.integers(2, 5)):  # bundles
+        path, turn = [start], way + rng.normal(0, 0.5, 2)
+        for _ in range(rng.integers(3, 7)):
+            turn = turn / np.linalg.norm(turn) + rng.normal(0, 0.45, 2)
+            path.append(path[-1] + turn / np.linalg.norm(turn) * 0.045)
+        if any(-0.17 < p[0] < 0.25 and abs(p[1]) < 0.13 for p in path):
+            continue  # not over the arm
+        for shade in [shades[i] for i in rng.integers(0, 5, rng.integers(3, 7))]:
+            off = rng.normal(0, 0.0035, (len(path), 2))
+            b.tube([[(*(p + o), top + 0.0015 + 0.03 * np.exp(-3 * i) + abs(o[0])) for i, (p, o) in enumerate(zip(path, off))]], 0.0011, b.material(shade, 0.45)).name = "lead"
+        b.box((0.022, 0.012, 0.009), (0, 0, top + 0.0045), black if rng.random() < 0.6 else b.material([0.7] * 3, 0.5), float(np.arctan2(turn[1], turn[0])), (*path[-1], 0), 0.001)
+
+
 def clutter(rng, top, count, near=0.17, far=0.6, on=lambda x, y: True):
     """Everyday things lying around, never on the arm or between it and the camera at close range, and only where `on` says there is a table."""
     names = []
-    low = ["phone", "cube", "tape", "tool", "mouse", "wire", "paper", "pen"]
+    low = ["phone", "tape", "tool", "mouse", "wire", "wire", "paper", "paper", "pen", "cube"]
     for _ in range(count):
         a, r = rng.uniform(0, 2 * np.pi), rng.uniform(near, far)
         x, y = r * np.cos(a), r * np.sin(a)
         if -0.2 < x < 0.06 and abs(y) < 0.12 or not on(x, y):
             continue
-        name = str(rng.choice(low if x > 0.05 else low + ["mug", "books", "box", "bottle", "pens", "lamp", "box"]))
+        name = str(rng.choice(low if x > 0.05 else low + ["mug", "books", "box", "bottle", "pens", "lamp", "supply", "supply"]))
         look, turn, spot = b.material(paint_of(rng), rng.uniform(0.15, 0.8)), rng.uniform(0, 3.1), (x, y, 0)
         if name == "mug":
             b.cylinder(0.04, 0.095, (x, y, top + 0.0475), look)
@@ -296,7 +323,11 @@ def clutter(rng, top, count, near=0.17, far=0.6, on=lambda x, y: True):
                 z += high
         elif name == "box":
             size = rng.uniform(0.05, 0.2, 3)
-            b.box(size, (0, 0, top + size[2] / 2), b.material((0.42, 0.27, 0.15), 0.8) if rng.random() < 0.4 else printed(rng), turn, spot, 0.002)
+            b.box(size, (0, 0, top + size[2] / 2), b.material((0.42, 0.27, 0.15), 0.8) if rng.random() < 0.15 else printed(rng), turn, spot, 0.002)
+        elif name == "supply":
+            if x > -0.24 and abs(y) < 0.24 or "supply" in names:  # too close, or one already
+                continue
+            supply(rng, x, y, top, turn)
         elif name == "phone":
             b.box((0.075, 0.155, 0.009), (0, 0, top + 0.0045), b.material([0.01] * 3, 0.1), turn, spot, 0.003)
         elif name == "cube":

@@ -77,7 +77,7 @@ Checked with 20,000 cameras (sim): 0 behind the shoulder, whole arm in the pictu
 
 Lamps stand in any direction around the arm, 8° to 85° high, evenly over the sphere, 0.45 to 1.7 m away, 2 to 50 cm big (hard to soft shadows). 40% are warm (2700 to 3500 K), the others 3500 to 6800 K, 8% coloured. Windows: left 30%, right 30%, behind the arm 20%, behind the camera 20%. How bright the shadows are changes 30 times. Every picture's `main` light is written down with its direction. Checked with 250 rooms (sim): main light from the front 30%, left 21%, back 26%, right 23%; half of them between 23° and 53° high.
 
-**Things:** up to 19 tried on a desk, 11 on a floor, 15 on Mark's desk. Those that would touch the arm or don't fit on the table are left out: mug, books, box, bottle, phone, cube, tape, tool, mouse, wire, paper, pen, pen holder, lamp. Furniture on the floor: drawers, bed, office chair, slippers, legs, 0 to 4. Screens on 55% of desks, a laptop on 25%, a keyboard on 35%. Never on the arm.
+**Things:** up to 19 tried on a desk, 11 on a floor, 15 on Mark's desk. Those that would touch the arm or don't fit on the table are left out: mug, books, box, bottle, phone, cube, tape, tool, mouse, wires, paper, pen, pen holder, lamp, a power supply with coloured wires. Furniture on the floor: drawers, bed, office chair, slippers, legs, 0 to 4. Screens on 55% of desks, a laptop on 25%, a keyboard on 35%. Never on the arm.
 
 **The arm's look:** grey between 15% and 60% brightness, sometimes a little blue, faint layer lines, silver bolts, white horns. Servos black or smoky brown or green, a little uneven. Labels on the servos in 67%: 60% of those purple with a dark bar, as on the servos of Mark's old arm. Simple pictures: grey 10% to 50%, black servos, no labels.
 
@@ -111,10 +111,10 @@ In this order (`render/webcam.py`):
 
 ## 7. What is thrown away
 ```
-CLEAR = 3.5
+CLEAR = 4.5
 COVERED = 0.25
 ```
-- **Not readable:** `clear` is how much the brightness changes around the points, divided by the grain. Below `CLEAR` the picture is thrown away. The limit was set by eye on 15 pictures made worse step by step: a person should be able to say what points where.
+- **Not readable:** `clear` is how much the brightness changes around the points, divided by the grain. Below `CLEAR` the picture is thrown away. The limit was set by eye, first on 15 pictures made worse step by step, then again on 55 new ones when the webcam got more contrast: a person should be able to say what points where.
 - **Covered:** more than a quarter of the points is behind something that isn't the arm.
 
 `thrown.jsonl` lists them. Say in the article how many. Real photos are **never** thrown away for being hard: report all of them.

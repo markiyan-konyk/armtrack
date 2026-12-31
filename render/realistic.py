@@ -33,7 +33,7 @@ count, first = (int(sys.argv[i]) if len(sys.argv) > i else d for i, d in ((2, 10
 mix = dict(p.split("=") for p in (sys.argv[4] if len(sys.argv) > 4 else "desk=6,floor=5,outside=1").split(","))
 mix = {k: float(v) for k, v in mix.items()}
 ZONE = float(sys.argv[5]) if len(sys.argv) > 5 else 0.6
-CLEAR = 3.5  # below this the arm drowns in the dark or in the grain
+CLEAR = 4.5  # below this the arm drowns in the dark or in the grain
 COVERED = 0.25  # more of the arm than this behind a box or a mug: thrown away
 
 scene = b.start(8)  # light samples per pixel: 32 looks the same and takes three times as long

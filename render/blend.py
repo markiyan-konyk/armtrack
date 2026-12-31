@@ -311,7 +311,7 @@ def planks(wide, long, dark, light, gap=0.0006, rough=0.25, turn=0.0, grain_size
     rings.operation = "PINGPONG"
     rings.inputs[1].default_value = 0.055
     link(m, streak, "Fac", rings, 0)
-    for n, a, z, x, y in ((ramp, 0.0, 0.055, dark, light), (pore, 0.36, 0.52, (0.45,) * 3, (1,) * 3)):
+    for n, a, z, x, y in ((ramp, 0.0, 0.055, dark, light), (pore, 0.36, 0.52, (0.65,) * 3, (1,) * 3)):
         n.color_ramp.elements[0].position, n.color_ramp.elements[1].position = a, z
         n.color_ramp.elements[0].color, n.color_ramp.elements[1].color = (*map(float, x), 1), (*map(float, y), 1)
     link(m, rings, "Value", ramp, "Fac")
