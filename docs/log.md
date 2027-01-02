@@ -247,7 +247,7 @@ Loss at the end, without the 3.649 that a perfect network would still pay for th
 - Most is thrown away with the lamp behind the arm (37%), at night (25%) and under the desk lamp (22%). So these are a bit rarer in the set than planned.
 - No doubles, no pose twice, no number of a test set, no file missing. 20,000 random files opened: none broken, none with the wrong size.
 - Main light: 27% from behind the camera, 23% from opposite, 25% from each side (without the cloudy garden, which has no direction).
-- Every two hours 24 pictures looked at with their points, 312 in all: all points where they belong. About one in 24 is nearly too dark.
+- Every two hours 24 pictures looked at with their points, 336 in all: all points where they belong. About one in 24 is nearly too dark.
 
 **The two networks on the hard light** (`more_test`, 887 pictures, simulated, `solve.blind`, each error at most 30°, `runs/<run>/score_more_test.json`). Neither was trained on this round:
 
