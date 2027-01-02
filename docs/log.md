@@ -239,3 +239,25 @@ Loss at the end, without the 3.649 that a perfect network would still pay for th
 - **`more_test` is drawn** (17:32): 887 of 1,000 kept, 107 not readable, 6 covered, 0 doubles (`pictures/more_test/report.md`). Most is thrown away with the lamp behind the arm (15 of 43), under the desk lamp (25 of 121) and at night (14 of 78). 24 of it and 24 of the first 152 kept of `more` looked at with their points: all right. Three of the 48 are nearly too dark.
 - **Dark pictures in the training:** `train.py --dark 0.15` lets that share of the pictures stay at 0.35 to 0.9 of the usual brightness, with up to twice the grain. Off by default, then every picture is the same as before (checked). Not used in a training yet.
 - A fault that stays: the clouds in stone and concrete are sometimes so big that they look like smoke.
+
+## Day 3, 1 Jan 2027: 200,422 realistic pictures
+
+**Step 2.4 done at 22:11,** after 29 hours, with two pauses because the laptop slept. It went on by itself both times. `pictures/more/report.md`:
+- 181,628 kept of 213,000 drawn, 30,278 not readable (14%), 1,094 covered. Together with `realistic`: **200,422**. 27 GB, 32 GB still free.
+- Most is thrown away with the lamp behind the arm (37%), at night (25%) and under the desk lamp (22%). So these are a bit rarer in the set than planned.
+- No doubles, no pose twice, no number of a test set, no file missing. 20,000 random files opened: none broken, none with the wrong size.
+- Main light: 27% from behind the camera, 23% from opposite, 25% from each side (without the cloudy garden, which has no direction).
+- Every two hours 24 pictures looked at with their points, 312 in all: all points where they belong. About one in 24 is nearly too dark.
+
+**The two networks on the hard light** (`more_test`, 887 pictures, simulated, `solve.blind`, each error at most 30°, `runs/<run>/score_more_test.json`). Neither was trained on this round:
+
+| | `first_S` | `first_M` |
+|---|---|---|
+| main score | 3.49° | **2.08°** |
+| clearly wrong | 2.8% | 1.2% |
+| points, middle error | 2.49 px | 1.65 px |
+| harsh lamp / desk lamp / night | 4.0 / 4.4 / 3.9° | 2.4 / 2.4 / 2.3° |
+
+So harder light costs `first_M` little: 1.93° on `val`, 2.08° here.
+
+**Next, when Mark says so:** a network on realistic pictures only, as long as the other two (80,000 steps, about 6 hours): `python -u learning/train.py first_R --sets realistic=0.094 more=0.906`. Compare all three on `val` and `more_test`. It differs from `first_M` in two things at once, the mix and the number of pictures: to tell them apart it takes a fourth one, simple and all realistic ones mixed half and half.
